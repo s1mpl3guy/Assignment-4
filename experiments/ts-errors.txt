@@ -1,0 +1,16 @@
+experiments/ts-errors.ts(7,28): error TS7031: Binding element 'string' implicitly has an 'any' type.
+experiments/ts-errors.ts(7,45): error TS7031: Binding element 'number' implicitly has an 'any' type.
+experiments/ts-errors.ts(14,1): error TS18048: 'firstInQueue' is possibly 'undefined'.
+experiments/ts-errors.ts(19,3): error TS2322: Type 'number' is not assignable to type 'string'.
+experiments/ts-errors.ts(19,13): error TS2322: Type 'string' is not assignable to type 'number'.
+experiments/ts-errors.ts(24,9): error TS2339: Property 'band' does not exist on type 'Album'.
+experiments/ts-errors.ts(25,21): error TS2339: Property 'city' does not exist on type '{ name: string; }'.
+experiments/ts-errors.ts(31,7): error TS2322: Type '"todo" | "done" | "archived"' is not assignable to type '"todo" | "done"'.
+  Type '"archived"' is not assignable to type '"todo" | "done"'.
+experiments/ts-errors.ts(36,12): error TS2537: Type '{ todo: string[]; done: string[]; }' has no matching index signature for type 'string'.
+experiments/ts-errors.ts(44,16): error TS2322: Type '"twice"' is not assignable to type '"off" | "one" | undefined'.
+experiments/ts-errors.ts(45,1): error TS2554: Expected 1 arguments, but got 0.
+experiments/ts-errors.ts(50,1): error TS18047: 'plays' is possibly 'null'.
+experiments/ts-errors.ts(54,14): error TS2493: Tuple type '[string, number]' of length '2' has no element at index '2'.
+experiments/ts-errors.ts(59,9): error TS2322: Type 'string' is not assignable to type '"todo" | "done"'.
+experiments/ts-errors.ts(63,12): error TS2462: A rest element must be last in a destructuring pattern.
