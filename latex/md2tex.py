@@ -176,6 +176,7 @@ def inline(s):
                 return f"\x00{len(urls) - 1}\x00"
 
             text = re.sub(r"https?://[^\s)]+", keep_url, text)
+            text = re.sub(r'"([^"]+)"', "\u201c\\1\u201d", text)  # curly quotes in prose
             text = esc(text)
             # Bold may contain code spans (**1. `App.tsx`, line 70**), so the two ** can be in
             # different parts. Mark them here and pair them up after joining.
