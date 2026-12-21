@@ -1,3 +1,16 @@
+experiments/ts-errors-props.tsx(10,42): error TS2322: Type 'string' is not assignable to type 'number'.
+experiments/ts-errors-props.tsx(16,20): error TS2322: Type '{ children: string; text: string; }' is not assignable to type 'IntrinsicAttributes & { text: string; }'.
+  Property 'children' does not exist on type 'IntrinsicAttributes & { text: string; }'.
+experiments/ts-errors-props.tsx(22,27): error TS2353: Object literal may only specify known properties, and 'name' does not exist in type 'ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<...>'.
+experiments/ts-errors-props.tsx(25,25): error TS2322: Type '() => string' is not assignable to type 'ReactNode'.
+experiments/ts-errors-props.tsx(31,20): error TS2741: Property 'children' is missing in type '{}' but required in type '{ children: ReactNode; }'.
+experiments/ts-errors-props.tsx(37,20): error TS2741: Property 'no' is missing in type '{ children: string; }' but required in type '{ no: number; }'.
+experiments/ts-errors-props.tsx(43,27): error TS2322: Type '"banana"' is not assignable to type '"button" | "submit" | "reset" | undefined'.
+experiments/ts-errors-props.tsx(44,27): error TS2322: Type 'string' is not assignable to type 'MouseEventHandler<HTMLButtonElement>'.
+experiments/ts-errors-props.tsx(50,40): error TS2322: Type '{ title: string; isOpen: true; }' is not assignable to type 'IntrinsicAttributes & { title: string; } & ClassAttributes<HTMLElement> & HTMLAttributes<HTMLElement>'.
+  Property 'isOpen' does not exist on type 'IntrinsicAttributes & { title: string; } & ClassAttributes<HTMLElement> & HTMLAttributes<HTMLElement>'.
+experiments/ts-errors-props.tsx(53,32): error TS7031: Binding element 'string' implicitly has an 'any' type.
+experiments/ts-errors-props.tsx(61,28): error TS2747: 'Repeat' components don't accept text as child elements. Text in JSX has the type 'string', but the expected type of 'children' is '(i: number) => ReactNode'.
 experiments/ts-errors.ts(7,28): error TS7031: Binding element 'string' implicitly has an 'any' type.
 experiments/ts-errors.ts(7,45): error TS7031: Binding element 'number' implicitly has an 'any' type.
 experiments/ts-errors.ts(14,1): error TS18048: 'firstInQueue' is possibly 'undefined'.
