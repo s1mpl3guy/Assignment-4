@@ -3,7 +3,7 @@
 Name: Asset Gaineshev  
 Student number: 2025502186
 
-Bonuses claimed: **Bonus 1: LaTeX**, **Bonus 2: Depth**, **Bonus 3: Real code**, **Bonus 4: Git repository**.
+Bonuses claimed: Bonus 1: LaTeX, Bonus 2: Depth, Bonus 3: Real code, Bonus 4: Git repository.
 
 ## Run
 
@@ -41,8 +41,8 @@ Assignment 3 Task Manager.
 
 ## Field guide
 
-A way to read every pattern: **the left side has the same shape as the value, and every name you
-write in that shape becomes a variable.** For each form I also write the "plain lines" version,
+A way to read every pattern: the left side has the same shape as the value, and every name you
+write in that shape becomes a variable. For each form I also write the "plain lines" version,
 one line per variable, because that is exactly what the pattern does.
 
 ### Form 1: values by position, `const [x, y] = f()`
@@ -123,10 +123,10 @@ want to ignore a leading item such as the full match of a regular expression
 **Watch out:**
 - Each comma is one position. `[, , third]` is easy to miscount; for more than one hole an index
   (`kuis[2]`) is clearer.
-- The rest element must be **last** (`[...rest, last]` is a SyntaxError) and is always a **new
-  array**, `[]` when nothing is left, never `undefined`.
+- The rest element must be last (`[...rest, last]` is a SyntaxError) and is always a new
+  array, `[]` when nothing is left, never `undefined`.
 - **Rest vs spread.** Same three dots, opposite jobs. In a *pattern* (left side) `...rest`
-  **collects** many items into one array. In an *expression* (right side) `[...kuis]` **expands**
+  collects many items into one array. In an *expression* (right side) `[...kuis]` expands
   one array into many items. `const [firstKui, ...tail] = [...kuis]` uses both on one line.
 
 ### Form 3: swap two variables, `[a, b] = [b, a]`
@@ -154,7 +154,7 @@ form 3 (array items): [ 'Brother', 'Rotten Apple', 'Nutshell' ]
 ```
 
 **Plain lines:** `const temp = [upNext, nowPlaying]; nowPlaying = temp[0]; upNext = temp[1]`.
-The right side is a complete new array **before** anything is assigned; that hidden temporary is
+The right side is a complete new array before anything is assigned; that hidden temporary is
 why the swap works. Two plain lines `a = b; b = a` do not swap (Bonus 2, D2.5 shows `Rooster Rooster`).
 
 **Use it when:** swapping two variables or two items of an array (sorting, shuffling, moving a song
@@ -266,7 +266,7 @@ form 6 (old name): ReferenceError name is not defined
 **Use it when:** two objects have the same property name (`album.name` and `song.name`), or the
 property name is unclear in this place.
 
-**Watch out:** **source on the left of the colon, new variable on the right.** The left name
+**Watch out:** source on the left of the colon, new variable on the right. The left name
 (`name`) is *not* declared. In TypeScript this colon is the classic trap, because it looks like a
 type annotation (topic T1).
 
@@ -340,7 +340,7 @@ form 8 (prototype is lost): { n: 'Rooster', s: 375 } undefined
 **Use it when:** you want "everything except these": removing a field without mutating the original
 (immutable updates in a reducer), or separating your own props from the ones you pass on (P4).
 
-**Watch out:** the rest object is a **shallow** copy of the **own, enumerable** properties only.
+**Watch out:** the rest object is a shallow copy of the own, enumerable properties only.
 Methods from a class prototype are lost (`minutes` is `undefined` above), and nested objects are
 shared, not copied (pitfall 4). The name you take out first is excluded even if you never use it,
 which is why I named it `_droppedId`.
@@ -380,7 +380,7 @@ const opener = album.tracks[0]; const thirdTrack = album.tracks[2]`.
 **Use it when:** the data has a known shape and you need values from inside it, e.g. the first item
 of a list inside an object.
 
-**Watch out:** `producer` and `tracks` are only the **path**, they do not become variables. If any
+**Watch out:** `producer` and `tracks` are only the path, they do not become variables. If any
 level on the path is missing, the line throws. The fix is a default for the branch (`= {}`), but
 deep patterns become hard to read quickly; Bonus 2 (D5.1) shows a refactoring.
 
@@ -421,7 +421,7 @@ form 10 (default, rest): [] [ 'todo', 'in-progress', 'done' ]
 **Use it when:** the key is only known at runtime, *combined* with a default or a rest ("take this
 key out, keep the others"). For a plain read `obj[key]` is shorter.
 
-**Watch out:** a computed key **must** be renamed (`{ [wanted] }` alone is a SyntaxError, there would
+**Watch out:** a computed key must be renamed (`{ [wanted] }` alone is a SyntaxError, there would
 be no variable name). Keys that are not valid identifiers, like `'in-progress'`, can only be taken
 with brackets or quotes.
 
@@ -460,10 +460,10 @@ form 11b: [ 'Dirt: *****', 'Facelift: ****', 'Jar of Flies: *****' ]
 
 **Use it when:** a function has more than two or three options, or options that are often left out.
 Named options can be given in any order and the call reads like a sentence. In TypeScript the type
-goes after the **whole** pattern: `({ name = 'Untitled' }: PlaylistOptions = {})`.
+goes after the whole pattern: `({ name = 'Untitled' }: PlaylistOptions = {})`.
 
 **Watch out:** there are two different defaults. `shuffle = false` is for one field when the object
-exists; `= {}` at the end is for the **whole argument**. Without `= {}`, calling with no argument
+exists; `= {}` at the end is for the whole argument. Without `= {}`, calling with no argument
 throws (shown above). In TypeScript the outer default also makes the parameter optional.
 
 ### Form 12: patterns in loops, `for (const [k, v] of Object.entries(o))` and Map entries
@@ -509,9 +509,9 @@ form 12 (fromEntries): { monday: 50, tuesday: 0, wednesday: 80 }
 need two fields of each (`for (const { title, status } of tasks)`). `array.entries()` gives the index
 for free.
 
-**Watch out:** `Object.entries` turns every key into a **string** (TypeScript types it as `string`,
+**Watch out:** `Object.entries` turns every key into a string (TypeScript types it as `string`,
 not your union of keys). A Map keeps the real key type. `for...in` gives keys only, and an array
-pattern there takes the key **string** apart letter by letter (Bonus 2, D3.3).
+pattern there takes the key string apart letter by letter (Bonus 2, D3.3).
 
 ---
 
@@ -570,7 +570,7 @@ pitfall 3: SyntaxError - Unexpected token '='
 pitfall 3 (fixed with parentheses): Mad Season 1995
 ```
 
-**Why:** at the start of a statement `{` opens a **block**, not an object. The parser reads
+**Why:** at the start of a statement `{` opens a block, not an object. The parser reads
 `{ artist, released }` as a block containing an expression, and then finds `=` with nothing to assign
 to. Parentheses force it to be an expression. (I had to use `eval` to keep the file running with a
 syntax error in it.)
@@ -610,7 +610,7 @@ pitfall 5 (object, any order): 43.24 76.89
 pitfall 5 (array, order matters): lat = 76.89 lng = 43.24
 ```
 
-**Why:** an object pattern matches by **name**, an array pattern by **position**. Coordinates are
+**Why:** an object pattern matches by name, an array pattern by position. Coordinates are
 the classic case, because some APIs use `[lat, lng]` and others (GeoJSON) `[lng, lat]`. Nothing
 warns you; Almaty ends up in the Indian Ocean.
 
@@ -634,8 +634,8 @@ object, so prototype methods can be read. Only `undefined` and `null` throw.
 
 ## Props and children
 
-A React component is a function that receives **one** object, `props`. The attributes you write in
-JSX become its fields, and whatever is written **between** the tags becomes one more field, called
+A React component is a function that receives one object, `props`. The attributes you write in
+JSX become its fields, and whatever is written between the tags becomes one more field, called
 `children`. That is the whole idea; everything below is consequences of it. All outputs are from
 `js/props.jsx` and `ts/props.tsx`, rendered with `renderToStaticMarkup`. React's warnings go to
 `console.error`; my `show()` helper catches them and prints them as `React warning:` lines, so they
@@ -666,7 +666,7 @@ P1 year="1992" vs {1992}: <span>string</span><span>number</span>
 ```
 
 The log line shows what React really passes: one plain object. `function AlbumCard({ name, band, year })`
-is **form 11** (a pattern in the parameter list) containing **form 5** (properties by name). It is
+is form 11 (a pattern in the parameter list) containing form 5 (properties by name). It is
 exactly `function AlbumCard(props) { const { name, band, year } = props; ... }`. JSX is only a function
 call: `<AlbumCard name="Dirt" />` becomes `createElement(AlbumCard, { name: 'Dirt' })` (with the new JSX
 transform, `jsx(AlbumCard, {...})`), and the second argument *is* `props`. A quoted attribute is always
@@ -700,10 +700,10 @@ P2 text + {var}:    <span>array of 3</span>
 ```
 
 The first three give the same HTML, so `children` is not special for the component: it is a field of
-`props` like `title`. The only special thing is the **syntax** that fills it. When both are used, the
+`props` like `title`. The only special thing is the syntax that fills it. When both are used, the
 content between the tags wins, because JSX puts the tag content in *after* the attributes (the same
 "last one wins" rule as in P4). The shape of `children` depends on what you write: one child is the
-value itself, several children are an **array**. `Hello {'Asset'}!` is three children (`"Hello "`,
+value itself, several children are an array. `Hello {'Asset'}!` is three children (`"Hello "`,
 `"Asset"`, `"!"`), which surprised me.
 
 ### P3: what children can be
@@ -716,7 +716,7 @@ function Box({ children }) { return <div>[{children}]</div> }
 |---|---|---|
 | `'Would?'` | `<div>[Would?]</div>` | the text |
 | `{207}` | `<div>[207]</div>` | the number as text |
-| `{0}` | `<div>[0]</div>` | **"0"**: zero is rendered |
+| `{0}` | `<div>[0]</div>` | "0": zero is rendered |
 | `{NaN}` | `<div>[NaN]</div>` | "NaN" |
 | `<em>Rooster</em>` | `<div>[<em>Rooster</em>]</div>` | the element |
 | two elements | `<div>[<em>Nutshell</em><em>Brother</em>]</div>` | both, in order |
@@ -726,15 +726,15 @@ function Box({ children }) { return <div>[{children}]</div> }
 | `{() => 'hello'}` | `<div>[]</div>` plus `React warning: Functions are not valid as a React child. ...` | nothing, warning |
 | `{{ name: 'Dirt' }}` | `THROWS Error: Objects are not valid as a React child (found: object with keys {name}). ...` | crash |
 | `{new Date(0)}` | `THROWS Error: Objects are not valid as a React child (found: [object Date]). ...` | crash |
-| `{unread && <b>...</b>}` with `unread = 0` | `<div>[0]</div>` | **a stray 0** |
+| `{unread && <b>...</b>}` with `unread = 0` | `<div>[0]</div>` | a stray 0 |
 | `{unread > 0 && <b>...</b>}` | `<div>[]</div>` | nothing (correct) |
 | function, called by the component | `<ol><li>take 1</li><li>take 2</li><li>take 3</li></ol>` | works |
 
 Rules I take from this: strings and numbers are rendered as text; `null`, `undefined` and booleans are
-rendered as **nothing**, which is what makes `{cond && <X/>}` work; but `0` and `NaN` are numbers, not
-booleans, so `{count && ...}` prints `0`. Plain objects (including `Date`) **throw**, they are not
+rendered as nothing, which is what makes `{cond && <X/>}` work; but `0` and `NaN` are numbers, not
+booleans, so `{count && ...}` prints `0`. Plain objects (including `Date`) throw, they are not
 "nothing". A function is not rendered, but it is a perfectly good value for `children` if the
-component **calls** it (`children(i)` in `Repeat`), the "render prop" pattern. Also:
+component calls it (`children(i)` in `Repeat`), the "render prop" pattern. Also:
 
 ```
 P3 Children.count of [a, null, false, b]: 4
@@ -759,7 +759,7 @@ P4 rest onto section: <section id="queue" class="panel" aria-label="Song queue">
 ```
 
 `{ title, children, ...rest }` is form 5 + form 8: I take out the two props *I* use, and `rest` is
-everything else, which I pass on to the real DOM element with **spread** (`{...rest}` in JSX is
+everything else, which I pass on to the real DOM element with spread (`{...rest}` in JSX is
 spread, the opposite job of the rest in the pattern). Now the parent can set `id`, `className`,
 `aria-*` without `Panel` knowing about them.
 
@@ -780,8 +780,8 @@ P4 before, parent silent:  <section class="fixed"></section>
 P4 merged className:       <section id="m" class="panel wide"></section>
 ```
 
-Explicit **after** the spread = the component forces the value (parent cannot change it). Explicit
-**before** the spread = a default the parent can override. If you want both values, take the prop out
+Explicit after the spread = the component forces the value (parent cannot change it). Explicit
+before the spread = a default the parent can override. If you want both values, take the prop out
 with the pattern and merge it yourself.
 
 **What I tried that did not work as I expected:**
@@ -829,7 +829,7 @@ P5 slots, no footer: <div class="card"><header><b>Rooster</b></header><main>no f
 P5 children, forgot the wrapper: <div class="card"><b>Rooster</b>no footer, no header tags</div>
 ```
 
-Both can produce the same HTML. The difference is **who decides the structure**:
+Both can produce the same HTML. The difference is who decides the structure:
 
 - **Named props (slots)**: the component owns the layout; the parent only fills holes. A missing slot
   still leaves a correct, empty `<footer>`. I would choose this when the component has a fixed design
@@ -864,11 +864,11 @@ P6 distinct default objects after two renders: 2
 ```
 
 This is form 7 in a parameter. Not passing a prop and passing `undefined` are the same: the field is
-`undefined`, the default fires. `null` is kept: on the screen that means a CSS class **`badge-null`**
-(styling silently gone) and, for `label`, an **empty badge** (null renders nothing, P3). A spread
+`undefined`, the default fires. `null` is kept: on the screen that means a CSS class `badge-null`
+(styling silently gone) and, for `label`, an empty badge (null renders nothing, P3). A spread
 object with `tone: undefined` also triggers the default. Fix for data that uses `null`:
 `tone ?? undefined` before passing it on. The last line shows that a default like
-`options = { volume: 50 }` creates a **new object on every render**, which matters if it is used as a
+`options = { volume: 50 }` creates a new object on every render, which matters if it is used as a
 `useEffect` dependency or passed to a memoized child.
 
 In TypeScript (`ts/props.tsx`), `tone?: 'info' | 'warn' | null` with default `'info'` gives `tone` the
@@ -902,7 +902,7 @@ P7b PropsWithChildren: <ol><li value="4">Would?</li></ol>
 P7c ComponentProps<"button">: <button type="submit" class="btn btn-primary" disabled="" aria-label="save">Save</button>
 ```
 
-What each **allows** and what the compiler **rejects** (real messages from `npm run errors`,
+What each allows and what the compiler rejects (real messages from `npm run errors`,
 `experiments/ts-errors-props.tsx`):
 
 | Code | Result |
@@ -923,7 +923,7 @@ Summary:
   everything React can render (P3's "works" rows): strings, numbers, elements, arrays, `null`,
   `undefined`, booleans. It rejects plain objects and functions, exactly the two things that crashed or
   rendered nothing in P3, so the type matches the runtime.
-- **`PropsWithChildren<P>`**: shorter, but children is always **optional**; the other props are still
+- **`PropsWithChildren<P>`**: shorter, but children is always optional; the other props are still
   checked.
 - **`ComponentProps<'button'>`**: all real attributes of the element, with their real types (`type` is a
   union of three strings, `onClick` must be a handler). Combined with `...rest` and spread it gives a
@@ -982,7 +982,7 @@ T2 (as const return): 3 2
 
 Without the return type, TypeScript infers an *array* `(string | number)[]`, so every destructured
 position is `string | number | undefined`. A tuple type keeps one type per position. `as const` makes an
-array literal a readonly tuple of **literal** types, which is why I could use `typeof low` in a template
+array literal a readonly tuple of literal types, which is why I could use `typeof low` in a template
 literal type (`` `${typeof low}-${typeof high}` `` is the type `'D-G'`).
 
 **T3: `noUncheckedIndexedAccess`.** With it on, `const [firstInQueue] = queue` for `queue: string[]`
@@ -1008,7 +1008,7 @@ T3 (non-empty tuple): 6
 |---|---|
 | `const { city } = me` | `string \| undefined` |
 | `const { city: town = 'Almaty' } = me` | `string` (default removes `undefined`) |
-| `const { plays = 0 } = me` | `number \| null` (default does **not** remove `null`) |
+| `const { plays = 0 } = me` | `number \| null` (default does not remove `null`) |
 
 ```
 T4: undefined Almaty null
@@ -1047,7 +1047,7 @@ Errors are the real messages from `experiments/ts-errors.txt` (E1–E11 are in `
 | 3 `[a, b] = [b, a]` | the swap | `let` variables with compatible types | `error TS2322: Type 'number' is not assignable to type 'string'.` and `Type 'string' is not assignable to type 'number'.` |
 | 4 `[a = 1] = []` | the default | nothing; the default removes `undefined` from the type | without a default (T3): `error TS18048: 'firstInQueue' is possibly 'undefined'.` |
 | 5 `{ a, b } = t` | the pattern | a type on the object (usually inferred) | `error TS2339: Property 'band' does not exist on type 'Album'.` |
-| 6 `{ a: alpha }` | the rename | the type goes **after** the pattern, never inside | `error TS7031: Binding element 'string' implicitly has an 'any' type.` |
+| 6 `{ a: alpha }` | the rename | the type goes after the pattern, never inside | `error TS7031: Binding element 'string' implicitly has an 'any' type.` |
 | 7 `{ a = 1 }` | the default | the field must be optional (`a?:`) for the default to matter | no error at the pattern: the type widens to include the default; later: `error TS2322: Type '"todo" \| "done" \| "archived"' is not assignable to type '"todo" \| "done"'.` |
 | 8 `{ a, ...rest }` | rest | nothing: rest is typed as the object minus the taken names (`Omit<T, 'a'>`) | `error TS2462: A rest element must be last in a destructuring pattern.` |
 | 9 nested | the nested shape | the nested type | `error TS2339: Property 'city' does not exist on type '{ name: string; }'.` |
@@ -1080,7 +1080,7 @@ xelatex guide.tex     # second run for the table of contents and links
 
 XeLaTeX (not pdfLaTeX) because the guide has Cyrillic (`'Адай'`) and other non-ASCII text; the fonts are
 Cambria, Calibri and Consolas, which come with Windows. I used MiKTeX 25.12 (installed with
-`winget install MiKTeX.MiKTeX`, packages installed on demand). The last run has **0 overfull boxes**
+`winget install MiKTeX.MiKTeX`, packages installed on demand). The last run has 0 overfull boxes
 (`grep -c Overfull latex/guide.log` prints `0`); getting there needed three fixes in the converter:
 table column widths that subtract the column padding, extra break points inside long inline code, and
 inline-code spaces that may stretch a little. The two emoji from Bonus 2 (D1.3) are written as
@@ -1106,9 +1106,9 @@ D1.1 more names than items: only one undefined undefined | calls: [Symbol.iterat
 ```
 
 So an array pattern never reads `[0]` or `[1]`. It calls `value[Symbol.iterator]()`, then `next()` once
-per element **including holes** (the `[, , third]` line calls `next()` three times), and when it is done
+per element including holes (the `[, , third]` line calls `next()` three times), and when it is done
 early it calls `return()` to close the iterator. With rest, or when the iterator runs out, it reads
-until `done` and does **not** call `return()` (nothing to close). This is the spec's
+until `done` and does not call `return()` (nothing to close). This is the spec's
 `IteratorBindingInitialization` plus `IteratorClose`.
 
 Consequences I tested:
@@ -1122,13 +1122,13 @@ D1.5 after Array.from: Dirt
 D1.5 object pattern on an array: Facelift 3 Jar of Flies
 ```
 
-- `const [t1, t2, t3] = trackNumbers()` on an **infinite** generator works: it pulls 3 values and the
+- `const [t1, t2, t3] = trackNumbers()` on an infinite generator works: it pulls 3 values and the
   `return()` call runs the generator's `finally` block (printed *before* the console.log, because it
   happens during the destructuring).
 - Replacing `Array.prototype[Symbol.iterator]` changes the result of `const [h] = ['Would?']` for
-  **every** array. Proof that even real arrays go through the iterator.
+  every array. Proof that even real arrays go through the iterator.
 - An "array-like" `{ 0: 'Dirt', 1: 'Facelift', length: 2 }` cannot be array-destructured (not iterable).
-  The reverse works: an **object** pattern on an array, `{ 0: firstAlbum, length, [length - 1]: lastAlbum }`,
+  The reverse works: an object pattern on an array, `{ 0: firstAlbum, length, [length - 1]: lastAlbum }`,
   because indexes are just property names; it even uses `length` from earlier in the same pattern.
 
 Strings, Sets and Maps:
@@ -1141,8 +1141,8 @@ D1.4 Map: Would? 41 | second entry: [ 'Rooster', 29 ]
 D1.4 object pattern on a Map: 2 function
 ```
 
-A string iterator works by **code point**: `[firstChar]` gives the whole thumbs-up, while `thumbs[0]`
-gives half of a surrogate pair (`\ud83d`). But "one character" on screen can be **two** code points (the
+A string iterator works by code point: `[firstChar]` gives the whole thumbs-up, while `thumbs[0]`
+gives half of a surrogate pair (`\ud83d`). But "one character" on screen can be two code points (the
 emoji plus the skin-tone modifier `1f3fd`), so destructuring a string is still not "by visible letter".
 A Set destructures its values in insertion order (duplicate `grunge` gone); a Map gives `[key, value]`
 pairs, which nest with form 1. An *object* pattern on a Map sees only `size` and the methods, not the
@@ -1177,16 +1177,16 @@ D2.7 Adai by Kurmangazy
 D2.7 missing title: title is required
 ```
 
-- Defaults are **lazy** (D2.1): the default function for `v1` was never called, because `v1` had a value.
-- A default can use an **earlier** variable of the same pattern (`[bpm, beatMs = 60000 / bpm]`), but not a
+- Defaults are lazy (D2.1): the default function for `v1` was never called, because `v1` had a value.
+- A default can use an earlier variable of the same pattern (`[bpm, beatMs = 60000 / bpm]`), but not a
   later one: `[x = y, y = 1]` is a ReferenceError because `y` is in its temporal dead zone. Patterns are
   processed strictly left to right, one element completely (get → default → bind) before the next (D2.3).
 - Computed keys are evaluated just before their own property read, not all at the start (D2.4).
-- D2.5 is my favourite: in `[i, arr[i]] = [2, 99]` the right side is built first, but the **targets**
+- D2.5 is my favourite: in `[i, arr[i]] = [2, 99]` the right side is built first, but the targets
   are evaluated left to right *during* assignment, so `arr[i]` already sees `i = 2`, and `arr[2]`
   changed, not `arr[0]`.
 - Parameter defaults run on every call (D2.6), so `position = ++created` counts calls; a default can be a
-  function that **throws**, which makes a "required" option (D2.7) without any `if`.
+  function that throws, which makes a "required" option (D2.7) without any `if`.
 
 ### D3: destructuring in other places (`bonus/places.mjs`)
 
@@ -1209,12 +1209,12 @@ D3.6 array vs object return: 29 29
 ```
 
 - `catch ({ code, syscall, message })` works because Node's errors are objects. But JavaScript can
-  `throw` anything; `throw undefined` into a catch pattern throws a **new** TypeError from inside the
+  `throw` anything; `throw undefined` into a catch pattern throws a new TypeError from inside the
   catch clause. V8 names the source `'.catch'`, an internal name that leaks into the message.
-- `import { readFile as read }` **looks** like destructuring but is not: it renames with `as`, has no
+- `import { readFile as read }` looks like destructuring but is not: it renames with `as`, has no
   defaults or nesting, and creates live bindings. A namespace object (`import * as path`) or a dynamic
   `await import()` *is* a normal object, and normal patterns work on it (with colon renames).
-- `for...in` gives key **strings**, so `for (const [k1, k2] in setlist)` destructures the string
+- `for...in` gives key strings, so `for (const [k1, k2] in setlist)` destructures the string
   `'opener'` into `'o'`, `'p'`. Legal and useless. `for...of Object.entries` is what you want.
 - Targets do not have to be new variables: object properties, array items, even setters (the setter ran
   with 80), and a pattern can be nested inside a rest: `[head, ...{ length: len }]`.
@@ -1260,8 +1260,8 @@ D5.1 same pattern, empty library: Cannot read properties of undefined (reading '
 D5.2 refactored: Asset: Dirt / Them Bones | New user: no albums / -
 ```
 
-The error does not even say which level was missing. The refactoring destructures **one level per
-statement** where the value is used and uses `?.`/`??` for parts that may be missing. More lines, but
+The error does not even say which level was missing. The refactoring destructures one level per
+statement where the value is used and uses `?.`/`??` for parts that may be missing. More lines, but
 each one is readable and it handles the empty case.
 
 **Too many renames.** `const { track_title: title, track_len_sec: seconds, album_ref: album, is_explicit: explicit } = apiTrack`
@@ -1282,7 +1282,7 @@ D5.4 object rest {x, ...r} = o    467 ms  (sink 3)
 
 An object pattern costs the same as property reads (it *is* property reads). An array pattern was
 about 4× slower than indexing, which fits D1: in principle it creates an iterator; V8 optimizes it a
-lot, but not to zero. Rest is the expensive part (~20×), because it **allocates a new array or object**
+lot, but not to zero. Rest is the expensive part (~20×), because it allocates a new array or object
 every time. In normal UI code none of this matters (61 ms for 5 million is ~12 ns each), but I would not
 put `{ x, ...r }` in a hot loop.
 
@@ -1310,7 +1310,7 @@ would have to rename (form 6) every time I used two reducers in one component.
 function FilterBar({ filter, counts, dispatch }: FilterBarProps) {
 ```
 
-React props: forms 11 + 5. `filter`, `counts`, `dispatch` are props, there is **no children** (the
+React props: forms 11 + 5. `filter`, `counts`, `dispatch` are props, there is no children (the
 buttons are generated inside from `FILTERS.map`). Without destructuring:
 `function FilterBar(props: FilterBarProps) { const filter = props.filter; ... }`, or `props.counts[f]`
 on every use.
@@ -1321,7 +1321,7 @@ on every use.
 export default function TaskRow({ task, onNext, onDelete }: TaskRowProps) {
 ```
 
-React props again: `task`, `onNext`, `onDelete` are props and there are **no children**; the parent
+React props again: `task`, `onNext`, `onDelete` are props and there are no children; the parent
 calls it self-closing (`<TaskRow key={t.id} task={t} ... />`, App.tsx 58–63). Note `key` there: it is
 not in `TaskRowProps` and `TaskRow` never sees it (P4). Here I think destructuring only went half-way:
 the body still writes `task.title` and `task.status`; `({ task: { title, status }, onNext, onDelete })`
@@ -1381,7 +1381,7 @@ const { line: startLine } = getLineAndCharacterOfPosition(sourceFile, node.body.
 const { line: endLine } = getLineAndCharacterOfPosition(sourceFile, node.body.end);
 ```
 
-Form 6, taking **one** property and renaming it. Without destructuring:
+Form 6, taking one property and renaming it. Without destructuring:
 
 ```js
 const startLine = getLineAndCharacterOfPosition(sourceFile, node.body.pos).line;
@@ -1420,10 +1420,10 @@ function Button({
 ```
 
 Almost every topic of P4, P6 and P7 in one function. Props it takes out: `className` (to merge, like my
-`MergedPanel`), `variant`, `size`, `asChild` (all with form 7 defaults). **Children** is never named: it
+`MergedPanel`), `variant`, `size`, `asChild` (all with form 7 defaults). Children is never named: it
 is inside `...props` (because `ComponentProps<"button">` includes `children`) and reaches the element
 through `{...props}`, which works only because the tag is self-closing (my P4 "forgot, self-closing"
-case). The spread is **last**, so a caller can override `data-slot`, but not `className`, because
+case). The spread is last, so a caller can override `data-slot`, but not `className`, because
 `className` was taken out of `props`. Without destructuring the body would be `props.variant ?? "default"`
 etc., and a `delete` or `Omit` to avoid passing `asChild` to the DOM.
 
@@ -1449,65 +1449,69 @@ runs after `git clone`, `npm install`, `npm run all`. The history shows the work
 
 ## My own log
 
-Real things that went wrong or surprised me while doing this, in the order they happened.
+These are the real problems, wrong guesses and surprises I ran into whilst working on this
+assignment, in the order they happened.
 
-1. **`npm install` printed a warning I had never seen:**
-   `npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)` and
+1. The first thing that went wrong was `npm install` itself. It printed a warning I had not seen
+   before: `npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)`, followed by
    `Run 'npm install-scripts ls' to review, or 'npm install-scripts approve <pkg>' to allow.`
-   npm 11 no longer runs install scripts of dependencies by default. I expected `tsx` (which uses esbuild)
-   to be broken, but `npm run all` worked anyway, because esbuild finds its platform binary in the
-   `@esbuild/win32-x64` package without the postinstall step. (Funny detail: that `install.js` is where
-   I found real case 10.)
+   I assumed `tsx` would not work, since it uses esbuild. It worked anyway: newer npm versions do not
+   run install scripts by default, but esbuild finds its binary in the `@esbuild/win32-x64` package
+   without that step. What I learned: a warning is not always an error, so I test before I start
+   fixing things. (That same `install.js` file later became real-code case 10.)
 
-2. **The error messages are not always "Cannot destructure".** The handout's troubleshooting table says
-   `Cannot destructure property 'a' of 'undefined'`, and pitfall 1 gave exactly that kind of message:
-   `Cannot destructure property 'year' of 'library.find(...)' as it is undefined.` But the **nested**
-   case in form 9 and a missing `= {}` in form 11 gave
+2. I expected every destructuring error to say "Cannot destructure", like the troubleshooting table in
+   the handout. Pitfall 1 did give that message:
+   `Cannot destructure property 'year' of 'library.find(...)' as it is undefined.`
+   The nested case in form 9 and the missing `= {}` in form 11 did not. They gave
    `Cannot read properties of undefined (reading 'engineer')` and
-   `Cannot read properties of undefined (reading 'shuffle')`. Same mistake, different message, so I can't
-   search for one text to find all of them. And in a `catch` pattern V8 even calls the value `'.catch'`.
+   `Cannot read properties of undefined (reading 'shuffle')`. It is the same mistake with a different
+   message, so I cannot search for one error text to find all of them. In a `catch` pattern V8 even
+   calls the value `'.catch'`.
 
-3. **Wrong guess: a default outside a union type.** I wrote a comment in `ts/objects.ts` saying "the
-   default must fit the type of status". Then I tested `const { status = 'archived' } = t` where status
-   is `'todo' | 'done'`. **No error.** The variable's type simply widened to
-   `"todo" | "done" | "archived"`, and the error only came one line later when I assigned it:
+3. Wrong guess number one: in `ts/objects.ts` I wrote a comment saying the default "must fit the type
+   of status". Then I actually tested `const { status = 'archived' } = t`, where status is
+   `'todo' | 'done'`. There was no error on that line. The type of the variable just became
+   `"todo" | "done" | "archived"`, and the error only showed up one line later, when I assigned it:
    `error TS2322: Type '"todo" | "done" | "archived"' is not assignable to type '"todo" | "done"'.`
-   I fixed the comment.
+   I corrected the comment. What I learned: TypeScript does not reject a default, it widens the type
+   to include it.
 
-4. **Wrong guess: the computed-key error.** I expected `const { [key]: list } = obj` with `key: string` to
-   give "implicitly has an 'any' type". The real error was
+4. Wrong guess number two: I expected `const { [key]: list } = obj` with `key: string` to give an
+   "implicitly has an 'any' type" error. The real message was
    `error TS2537: Type '{ todo: string[]; done: string[]; }' has no matching index signature for type 'string'.`
-   The fix (typing the key as `keyof`) was the same, but my comment was wrong and I changed it.
+   The fix was the same (type the key as `keyof`), but my comment was wrong, so I changed it.
 
-5. **T1's error does not say "rename".** I expected TypeScript to say something like "did you mean a
-   type?" for `({ title: string, seconds: number })`. It said
-   `Binding element 'string' implicitly has an 'any' type.` It took me a moment to see that this *is*
-   the explanation: `string` is now a variable name.
+5. For T1 I expected TypeScript to tell me something like "did you mean a type?" when I wrote
+   `({ title: string, seconds: number })`. What it actually said was
+   `Binding element 'string' implicitly has an 'any' type.` It took me a moment to understand that
+   this is the answer: the colon renamed `title` to a variable called `string`.
 
-6. **P4: the forgotten children disappeared instead of appearing.** I wrote a component that forgot to
-   take `children` out of `rest`, and my comment said "the spread still puts children on `<section>`".
-   The output was `<section><h3>Lost?</h3></section>`: the text was gone, with no warning. The `<h3>`
-   written between the tags is also `children` and comes after the spread, so it wins. With a self-closing
-   tag the children did appear. I changed the comment and added the second case.
+6. P4 surprised me the most. I wrote a component that forgot to take `children` out of `rest`, and my
+   comment said the spread would still put the children on the `<section>`. The output was
+   `<section><h3>Lost?</h3></section>`: the parent's text was simply gone, with no warning. The `<h3>`
+   between the tags is also `children` and it comes after the spread, so it replaces it. With a
+   self-closing tag the text did appear. I fixed the comment and added that second case to show both.
 
-7. **My own helper printed a wrong prop name.** To get React's warnings into `output.txt` I replaced
-   `console.error` and filled the `%s` placeholders myself. The first version printed
-   ``React does not recognize the `songcount` prop`` (lowercase), and I almost wrote in the guide that
-   React lowercases the name. It was a bug in my placeholder counting (it used the wrong argument).
-   With Node's `util.format` the real message is ``the `songCount` prop``. Lesson: check the tool before
-   believing its output.
+7. One mistake was in my own code, not in React. To get React's warnings into `output.txt` I replaced
+   `console.error` and filled in the `%s` placeholders myself. The first version printed
+   ``React does not recognize the `songcount` prop`` in lowercase, and I almost wrote in the guide
+   that React lowercases prop names. It was a bug in how I counted the arguments. With Node's
+   `util.format` the real message is ``the `songCount` prop``. What I learned: check the tool before
+   trusting what it prints.
 
-8. **`Hello {'Asset'}!` is three children, not one.** I expected text with an expression inside to be
-   one string; `CountChildren` printed `array of 3`.
+8. I thought `Hello {'Asset'}!` would be one string. `CountChildren` printed `array of 3`, so text
+   with an expression inside it is split into three children.
 
-9. **`{0 && ...}` printed `0`.** I knew this bug from a tutorial, but seeing `<div>[0]</div>` in my own
-   output was clearer than any explanation: `&&` returns its left side when it is falsy, and `0` is a
-   number, which React renders.
+9. I already knew about the `{count && ...}` bug from tutorials, but seeing `<div>[0]</div>` in my own
+   output made it much clearer: `&&` returns the left side when it is falsy, and `0` is a number, so
+   React renders it.
 
-10. **The Proxy experiment (D1.7) showed `ownKeys` in the middle.** I expected rest to read every
-    property again. The trap log was `get year, get name, ownKeys, get band`: rest lists the keys once
-    and only reads the ones not already taken.
+10. In the Proxy experiment (D1.7) I expected rest to read every property again. The trap log was
+    `get year, get name, ownKeys, get band`: rest lists the keys once and only reads the ones that
+    were not already taken.
 
-11. **The benchmark changed between runs** (index access 12 ms in one run, 16 ms in the next), so I only
-    trust the big differences: object patterns ≈ property access, array patterns a few times slower,
-    rest much slower because it allocates.
+11. The benchmark gave different numbers on every run (index access was 12 ms in one run and 16 ms
+    in the next). So I only rely on the big differences: object patterns cost about the same as
+    property access, array patterns are a few times slower, and rest is much slower because it
+    creates a new array or object every time.
