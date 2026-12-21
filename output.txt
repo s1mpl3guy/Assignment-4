@@ -1,0 +1,310 @@
+
+> destructuring-guide@0.0.0 all
+> npm run js && npm run ts && npm run bonus
+
+
+> destructuring-guide@0.0.0 js
+> node js/arrays.mjs && node js/objects.mjs && node js/params.mjs && node js/pitfalls.mjs && tsx js/props.jsx
+
+form 1: 2 9
+form 1: [ 'Them Bones', 150 ] [ 'Rain When I Die', 361 ]
+form 1 (no pattern): Them Bones Rain When I Die
+form 1 (nested): Them Bones 150 Rain When I Die
+form 1 (too many names): 1 5 undefined
+form 2: Sary-Arka [ 'Balbyrauyn', 'Kishkentai', 'Akzhelen' ]
+form 2 (two holes): Balbyrauyn | rest of a 1-item list: [] Adai
+form 2 (rest is a copy): 5 4
+form 2 (rest vs spread): Adai 4
+form 3: Rooster | Would?
+form 3 (array items): [ 'Brother', 'Rotten Apple', 'Nutshell' ]
+form 3 (by hand): 2 1
+form 4: 50 0
+form 4 (one given): 96 C
+form 4 (undefined/null/0/empty): default null 0 ""
+form 4 (hole): filled given
+form 5: Buy milk todo
+form 5: Alice In Chains 1992
+form 5 (variable is a copy): 1993 1992
+form 5 (missing): undefined
+form 5 (any order): Alice In Chains 1992
+form 6: Dirt Columbia
+form 6 (no clash): Dirt / Would?
+form 6 (old name): ReferenceError name is not defined
+form 7: normal in-progress
+form 7 (rename + default): 3
+form 7 (null vs undefined): null | no note
+form 8: {
+  name: 'Dirt',
+  band: 'Alice In Chains',
+  year: 1992,
+  label: 'Columbia'
+}
+form 8 (taken out): 4 Dave Jerden
+form 8 (without id): { title: 'Practice dombyra', status: 'in-progress' } | original still has id: t2
+form 8 (prototype is lost): { n: 'Rooster', s: 375 } undefined
+form 9: Dave Jerden Los Angeles Them Bones Rain When I Die
+form 9 (missing branch with default): unknown
+form 9 (missing branch): Cannot read properties of undefined (reading 'engineer')
+form 10: todo -> [ 'Buy strings', 'Return book' ]
+form 10: done -> [ 'Assignment 3' ]
+form 10 (dash in key): [ 'Practice dombyra' ] [ 'Assignment 3' ]
+form 10 (default, rest): [] [ 'todo', 'in-progress', 'done' ]
+form 11: { title: 'Read', status: 'todo' }
+form 11: Grunge | shuffle=false | repeat=off | 2 songs
+form 11 (repeat only): Untitled | shuffle=false | repeat=one | 0 songs
+form 11 (no argument): Untitled | shuffle=false | repeat=off | 0 songs
+form 11 (no "= {}"): Cannot read properties of undefined (reading 'shuffle')
+form 11 (by hand): Untitled | shuffle=true
+form 11b: [ 'Dirt: *****', 'Facelift: ****', 'Jar of Flies: *****' ]
+form 11b (sort): [ 'Dirt', 'Jar of Flies', 'Facelift' ]
+form 12: monday    25 min
+form 12: tuesday   skipped
+form 12: wednesday 40 min
+form 12 (Map): dombyra = D-G
+form 12 (Map): guitar = E-A-D-G-B-E
+form 12 (Map): bass = E-A-D-G
+form 12 (objects): [todo] Buy strings
+form 12 (objects): [in-progress] Practice dombyra
+form 12 (objects): [done] Assignment 3
+form 12 (index): 1 Buy strings
+form 12 (index): 2 Practice dombyra
+form 12 (index): 3 Assignment 3
+form 12 (fromEntries): { monday: 50, tuesday: 0, wednesday: 80 }
+pitfall 1: TypeError
+pitfall 1: Cannot destructure property 'year' of 'library.find(...)' as it is undefined.
+pitfall 1 (array, null): null is not iterable
+pitfall 1 (fixed with ?? {}): undefined
+pitfall 2: null
+pitfall 2 (fixed with ??): no due date
+pitfall 3: SyntaxError - Unexpected token '='
+pitfall 3 (fixed with parentheses): Mad Season 1995
+pitfall 4: Someone else [ 'Would?', 'Rooster' ] Road trip
+pitfall 4 (structuredClone is deep): Someone else | Clone
+pitfall 5 (object, any order): 43.24 76.89
+pitfall 5 (array, order matters): lat = 76.89 lng = 43.24
+pitfall 6: А [ 'д', 'а', 'й' ]
+pitfall 6 (number boxed): function
+A: <section><h2>Hi</h2>text</section>
+B: <section><h2>Hi</h2>text</section>
+
+--- P1
+P1 props object: { name: 'Dirt', band: 'Alice In Chains', year: 1992 }
+P1 raw:     <article><h3>Dirt</h3><p>Alice In Chains, 1992</p></article>
+P1 pattern: <article><h3>Dirt</h3><p>Alice In Chains, 1992</p></article>
+P1 createElement: <article><h3>Dirt</h3><p>Alice In Chains, 1992</p></article>
+P1 year="1992" vs {1992}: <span>string</span><span>number</span>
+
+--- P2
+P2 between tags:   <p class="note">Buy new dombyra strings</p>
+P2 children prop:  <p class="note">Buy new dombyra strings</p>
+P2 createElement:  <p class="note">Buy new dombyra strings</p>
+P2 both (tags win): <p class="note">from between the tags</p>
+P2 one child:       <span>string</span>
+P2 three children:  <span>array of 3</span>
+P2 text + {var}:    <span>array of 3</span>
+
+--- P3
+P3 string:           <div>[Would?]</div>
+P3 number:           <div>[207]</div>
+P3 zero:             <div>[0]</div>
+P3 NaN:              <div>[NaN]</div>
+P3 one element:      <div>[<em>Rooster</em>]</div>
+P3 several elements: <div>[<em>Nutshell</em><em>Brother</em>]</div>
+P3 array with keys:  <div>[<i>Adai</i><i>Sary-Arka</i>]</div>
+P3 array no keys:    <div>[<i>Adai</i><i>Sary-Arka</i>]</div>
+   React warning: Each child in a list should have a unique "key" prop.
+P3 undefined:        <div>[]</div>
+P3 null:             <div>[]</div>
+P3 false:            <div>[]</div>
+P3 true:             <div>[]</div>
+P3 empty string:     <div>[]</div>
+P3 nothing at all:   <div>[]</div>
+P3 a function:       <div>[]</div>
+   React warning: Functions are not valid as a React child. This may happen if you return children instead of <children /> from ...
+P3 an object:        THROWS Error: Objects are not valid as a React child (found: object with keys {name}). If you meant to render a collection of children, use an array instead.
+P3 a Date:           THROWS Error: Objects are not valid as a React child (found: [object Date]). If you meant to render a collection of children, use an array instead.
+P3 {unread && ...}:  <div>[0]</div>
+P3 {unread > 0 && }: <div>[]</div>
+P3 function, called: <ol><li>take 1</li><li>take 2</li><li>take 3</li></ol>
+P3 Children.count of [a, null, false, b]: 4
+P3 Children.toArray length of [a, null, false, b]: 2
+
+--- P4
+P4 rest is: { id: 'queue', className: 'panel', 'aria-label': 'Song queue' }
+P4 rest onto section: <section id="queue" class="panel" aria-label="Song queue"><h3>Queue</h3>Nutshell</section>
+P4 explicit after spread:  <section class="fixed"></section>
+P4 explicit before spread: <section class="from-parent"></section>
+P4 before, parent silent:  <section class="fixed"></section>
+P4 merged className:       <section id="m" class="panel wide"></section>
+P4 forgot children:        <section><h3>Lost?</h3></section>
+P4 forgot, self-closing:   <section title="Kept">I am still here</section>
+P4 rest is: { isOpen: true, songCount: 3 }
+P4 unknown prop leaks:     <section songCount="3"><h3>Leak</h3>x</section>
+   React warning: React does not recognize the `isOpen` prop on a DOM element. If you intentionally want it to appear in the DOM...
+   React warning: React does not recognize the `songCount` prop on a DOM element. If you intentionally want it to appear in the ...
+P4 key as a prop:          <span>key=undefined keys=label</span>
+   React warning: ShowKey: `key` is not a prop. Trying to access it will result in `undefined` being returned. If you need to ac...
+P4 mutating props:         THROWS TypeError: Cannot assign to read only property 'title' of object '#<Object>'
+P4 changing the variable:  <h3>QUIET</h3>
+
+--- P5
+P5 slots:    <div class="card"><header><b>Would?</b></header><main>Dirt, 1992</main><footer><small>3:27</small></footer></div>
+P5 children: <div class="card"><header><b>Would?</b></header><main>Dirt, 1992</main><footer><small>3:27</small></footer></div>
+P5 slots, no footer: <div class="card"><header><b>Rooster</b></header><main>no footer given</main><footer></footer></div>
+P5 children, forgot the wrapper: <div class="card"><b>Rooster</b>no footer, no header tags</div>
+
+--- P6
+P6 nothing passed:    <span class="badge badge-info">New</span>
+P6 tone={undefined}:  <span class="badge badge-info">New</span>
+P6 tone={null}:       <span class="badge badge-null">New</span>
+P6 label={null}:      <span class="badge badge-info"></span>
+P6 label="" :         <span class="badge badge-info"></span>
+P6 {...fromForm}:     <span class="badge badge-info">Saved</span>
+P6 null, fixed with ?? undefined: <span class="badge badge-info">New</span>
+P6 distinct default objects after two renders: 2
+
+--- P7 (JS, no types)
+P7 label is a number:   <button type="submit">42</button>
+P7 object as children:  THROWS Error: Objects are not valid as a React child (found: object with keys {text}). If you meant to render a collection of children, use an array instead.
+P7 misspelled prop:     <button type="submit"></button>
+
+> destructuring-guide@0.0.0 ts
+> tsx ts/arrays.ts && tsx ts/objects.ts && tsx ts/params.ts && tsx ts/types.ts && tsx ts/props.tsx
+
+form 1: 2 9
+form 1: Them Bones 150 Rain When I Die
+form 2: Sary-Arka [ 'Balbyrauyn', 'Kishkentai' ]
+form 2 (tuple): ROOSTER [ 'Would?', 3 ]
+form 3: Rooster | Would?
+form 4: 50 0
+form 4 (optional tuple): 96 C
+form 5: Buy milk todo
+form 5: Alice In Chains 1993
+form 6: Dirt Columbia
+form 7: 3.0
+form 7 (default on a required field, never used): todo
+form 8: {
+  name: 'Dirt',
+  band: 'Alice In Chains',
+  year: 1992,
+  label: 'Columbia'
+} 4 Los Angeles undefined
+form 8 (Omit): { title: 'Buy milk', status: 'todo' }
+form 9: Dave Jerden Them Bones unknown
+form 10: [ 'Practice dombyra' ]
+form 11: { title: 'Read', status: 'todo' }
+form 11: Grunge | shuffle=false | repeat=off | 2 songs
+form 11 (no argument): Untitled | shuffle=false | repeat=off | 0 songs
+form 11b: [ 'Dirt: *****', 'Facelift: ****' ]
+form 12: monday 25
+form 12: tuesday 0
+form 12: wednesday 40
+form 12 (Map): dombyra D-G
+form 12 (Map): guitar E-A-D-G-B-E
+form 12 (entries key is string): 4 2
+form 12 (entries key is string): 4 1
+T1: 1
+T1: Would? (3:27)
+T1 (rename + type): ROOSTER
+T2: 6 15
+T2 (no tuple type): number
+T2 (as const): D-G
+T2 (as const return): 3 2
+T3 (checked): NUTSHELL
+T3 (default): NOTHING QUEUED
+T3 (non-empty tuple): 6
+T4: undefined Almaty null
+T4 (null survives the default): 0
+T5 (the error line still runs, tempo is): undefined
+T5 (fixed): fast
+<section><h2>Hi</h2>text</section>
+P1 raw:     <article><h3>Dirt</h3><p>Alice In Chains, 1992</p></article>
+P1 pattern: <article><h3>Dirt</h3><p>Alice In Chains, 1992</p></article>
+P2 between tags:  <p class="note">Buy new dombyra strings</p>
+P2 children prop: <p class="note">Buy new dombyra strings</p>
+P3 string   : <div>[Would?]</div>
+P3 number   : <div>[207]</div>
+P3 element  : <div>[<em>Rooster</em>]</div>
+P3 array    : <div>[<em>Nutshell</em><em>Brother</em>]</div>
+P3 undefined: <div>[]</div>
+P3 null     : <div>[]</div>
+P3 false    : <div>[]</div>
+P3 function child: <ol><li>take 1</li><li>take 2</li></ol>
+P4 rest onto section: <section id="queue" aria-label="Song queue"><h3>Queue</h3>Nutshell</section>
+P4 explicit after spread:  <section class="fixed"></section>
+P4 explicit before spread: <section class="from-parent"></section>
+P5 slots:    <div class="card"><header><b>Would?</b></header><main>Dirt, 1992</main><footer><small>3:27</small></footer></div>
+P5 children: <div class="card"><header><b>Would?</b></header><main>Dirt, 1992</main></div>
+P6 nothing:   <span class="badge badge-info">New</span>
+P6 undefined: <span class="badge badge-info">New</span>
+P6 null:      <span class="badge badge-info">New</span>
+P7a children?: ReactNode, given:   <p>Return the book</p>
+P7a children?: ReactNode, missing: <p>(empty)</p>
+P7b PropsWithChildren: <ol><li value="4">Would?</li></ol>
+P7c ComponentProps<"button">: <button type="submit" class="btn btn-primary" disabled="" aria-label="save">Save</button>
+
+> destructuring-guide@0.0.0 bonus
+> node bonus/iterables.mjs && node bonus/order.mjs && node bonus/places.mjs && node bonus/readability.mjs && tsx bonus/type-level.tsx
+
+D1.1 [a, b]: Them Bones | Dam That River
+     calls: [Symbol.iterator](), next() -> Them Bones, next() -> Dam That River, return()
+D1.1 [, , third]: z | calls: [Symbol.iterator](), next() -> x, next() -> y, next() -> z, return()
+D1.1 [first, ...rest]: Adai [ 'Sary-Arka', 'Balbyrauyn' ] | calls: [Symbol.iterator](), next() -> Adai, next() -> Sary-Arka, next() -> Balbyrauyn, next() -> done
+D1.1 more names than items: only one undefined undefined | calls: [Symbol.iterator](), next() -> only one, next() -> done
+     (generator finally block ran: it was closed after 3 values)
+D1.2 three from an infinite generator: 1 2 3
+D1.3 [firstChar] of "👍🏽ok": 👍 | thumbs[0]: "\ud83d" | length: 6 | [...thumbs].length: 4
+D1.3 hand + tone are two items: 👍 🏽 ( 1f44d 1f3fd )
+D1.4 Set (duplicate removed): grunge kui [ 'metal' ]
+D1.4 Map: Would? 41 | second entry: [ 'Rooster', 29 ]
+D1.4 object pattern on a Map: 2 function
+D1.5 array pattern on array-like: arrayLike is not iterable
+D1.5 after Array.from: Dirt
+D1.5 object pattern on an array: Facelift 3 Jar of Flies
+D1.6 with a patched iterator: hijacked | restored: Would?
+D1.7 object pattern: 1992 Dirt { band: 'Alice In Chains' }
+     traps: get year, get name, ownKeys, get band
+     computing default for v2
+D2.1 given default-v2 | default function called 1 time(s)
+D2.2 earlier variable in a default: 120 500
+D2.2 object version: rain-when-i-die
+D2.2 later variable in a default: ReferenceError - Cannot access 'y' before initialization
+D2.3 a B | order: get a -> default a -> get b
+D2.4 Dirt 1992 | order: key name -> get name -> key year -> get year
+D2.5 two plain lines (broken swap): Rooster Rooster
+D2.5 pattern swap: Rooster Would?
+D2.5 [i, arr[i]] = [2, 99]: 2 [ 10, 20, 99 ]
+D2.6 each call evaluates the default again: 1-Nutshell 2-Brother 9-Angry Chair
+D2.7 Adai by Kurmangazy
+D2.7 missing title: title is required
+D3.1 catch pattern: ENOENT open | ENOENT: no such file or directory
+D3.1 throw undefined into a catch pattern: TypeError - Cannot destructure property 'message' of '.catch' as it is undefined.
+D3.2 import { readFile as read }: function
+D3.2 destructuring a namespace: would.mp3 .mp3
+D3.2 const { platform } = await import(...): function
+D3.3 for...in with [k1, k2]: o p (the first two letters of the key!)
+D3.3 for...in with [k1, k2]: c l (the first two letters of the key!)
+D3.3 for...of entries: opener Them Bones
+D3.3 for...of entries: closer Would?
+D3.4 [obj.a, obj.b] = [...]: { now: 'Nutshell', next: 'Brother' }
+D3.4 object pattern into properties, with default: { Dirt: 5, Facelift: 3 }
+D3.4 into array items: [ 1, 0, 7 ]
+D3.4 setter called with 80
+D3.5 [head, ...{ length }]: Adai 2
+D3.6 array vs object return: 29 29
+D5.1 deep pattern: Asset Dirt Them Bones
+D5.1 same pattern, empty library: Cannot read properties of undefined (reading 'name')
+D5.2 refactored: Asset: Dirt / Them Bones | New user: no albums / -
+D5.3 four renames: Would? 207 Dirt false
+D5.3 converted once: { title: 'Would?', seconds: 207, album: 'Dirt', explicit: false }
+D5.4 index access p[0] + p[1]      16 ms  (sink 3)
+D5.4 array pattern [a, b] = p      61 ms  (sink 3)
+D5.4 property access o.x + o.y     46 ms  (sink 3)
+D5.4 object pattern {x, y} = o     43 ms  (sink 3)
+D5.4 array rest [a, ...r] = p     377 ms  (sink 2)
+D5.4 object rest {x, ...r} = o    467 ms  (sink 3)
+D4.1 WOULD? 208 false
+D4.3 Grunge [ true, [ 'Would?', 'Rooster' ] ] { name: 'Grunge', shuffle: true, count: 2 }
+D4.4 <li>Rooster (375s)</li>
+D4.5 <ul><li>Dirt (1992)</li><li>Facelift (1990)</li></ul>
+D4.5 <p><em>nothing here</em></p>

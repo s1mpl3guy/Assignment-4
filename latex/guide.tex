@@ -1,0 +1,1555 @@
+% Asset Gaineshev, 2025502186
+% Generated from README.md by latex/md2tex.py. Compile with XeLaTeX (twice).
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{Cambria}
+\setsansfont{Calibri}
+\setmonofont{Consolas}[Scale=0.92]
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,pdftitle={Destructuring Field Guide},pdfauthor={Asset Gaineshev}}
+
+\definecolor{accent}{HTML}{1F5FA8}
+\definecolor{codebg}{HTML}{F5F7FA}
+\definecolor{outbg}{HTML}{FFFBEA}
+\definecolor{comment}{HTML}{6A737D}
+\definecolor{keyword}{HTML}{8F1D8F}
+\definecolor{string}{HTML}{0B6B3A}
+
+\titleformat{\section}{\sffamily\Large\bfseries\color{accent}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\sffamily\normalsize\bfseries}{\thesubsubsection}{0.6em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily Destructuring Field Guide}
+\fancyhead[R]{\small\sffamily Asset Gaineshev, 2025502186}
+\fancyfoot[C]{\small\thepage}
+\setlength{\headheight}{14pt}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlist{itemsep=0.2em,topsep=0.3em}
+\emergencystretch=3em
+
+\lstdefinelanguage{JS}{
+  keywords={const,let,var,function,return,if,else,for,of,in,new,class,try,catch,finally,throw,
+    typeof,import,from,export,default,type,as,await,async,yield,while,true,false,null,undefined,
+    extends,infer,readonly,keyof,void,delete,this,switch,case},
+  sensitive=true,
+  comment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]',
+  morestring=[b]",
+  morestring=[b]`,
+}
+\lstdefinestyle{code}{
+  language=JS,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{keyword}\bfseries,
+  commentstyle=\color{comment}\itshape,
+  stringstyle=\color{string},
+  backgroundcolor=\color{codebg},
+  frame=leftline,framerule=2pt,rulecolor=\color{accent},
+  xleftmargin=6pt,framexleftmargin=6pt,
+  breaklines=true,breakatwhitespace=false,
+  postbreak=\mbox{\textcolor{comment}{$\hookrightarrow$}\space},
+  columns=fullflexible,keepspaces=true,
+  showstringspaces=false,
+  aboveskip=0.6em,belowskip=0.6em,
+  extendedchars=true,
+}
+\lstdefinestyle{output}{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{outbg},
+  frame=leftline,framerule=2pt,rulecolor=\color{orange!70!black},
+  xleftmargin=6pt,framexleftmargin=6pt,
+  breaklines=true,
+  postbreak=\mbox{\textcolor{comment}{$\hookrightarrow$}\space},
+  columns=fullflexible,keepspaces=true,
+  aboveskip=0.6em,belowskip=0.6em,
+  extendedchars=true,
+}
+% Inline code: spaces may stretch a little so lines with long code still justify.
+\newcommand{\code}[1]{{\ttfamily\fontdimen3\font=0.12em\fontdimen4\font=0.04em #1}}
+
+\begin{document}
+\begin{titlepage}
+  \centering
+  \vspace*{3cm}
+  {\sffamily\small MIS 233 Web Based Application Programming, Fall 2026\par}
+  \vspace{1.2cm}
+  {\sffamily\Huge\bfseries\color{accent} Destructuring Field Guide\par}
+  \vspace{0.5cm}
+  {\large JavaScript, TypeScript, and how React components take apart props and children\par}
+  \vspace{2cm}
+  {\Large Asset Gaineshev\par}
+  \vspace{0.2cm}
+  {\large Student number 2025502186\par}
+  \vfill
+  {\small Assignment 4. Bonuses claimed: 1 (LaTeX), 2 (Depth), 3 (Real code), 4 (Git repository).\par}
+\end{titlepage}
+\tableofcontents
+\newpage
+\section{\texorpdfstring{Run}{Run}}
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+npm install
+npm run all      # runs the JS and TS examples, then the Bonus 2 experiments
+npm run check    # type-checks everything in strict mode (also checks bonus/type-level.tsx)
+npm run errors   # compiles the files in experiments/ that are MEANT to fail and writes
+                 # the real compiler messages to experiments/ts-errors.txt
+\end{lstlisting}
+\end{minipage}\par
+
+Tested with Node v24.21.0, npm 11.19.0, TypeScript 5.8.3, tsx 4.23.15, React 19.
+
+\code{output.\allowbreak{}txt} is the real output of \code{npm\ \allowbreak{}run\ \allowbreak{}all\ \allowbreak{}>\allowbreak{}\ \allowbreak{}output.\allowbreak{}txt}. Every output quoted in this guide is copied from that file (or from \code{experiments/\allowbreak{}ts-{}errors.\allowbreak{}txt} for compile errors).
+
+\subsection{\texorpdfstring{What is where}{What is where}}
+
+{\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.370\linewidth-6.0pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.630\linewidth-6.0pt\relax}@{}}
+\toprule
+\textbf{Folder / file} & \textbf{What it holds} \\
+\midrule
+\endhead
+\code{js/\allowbreak{}arrays.\allowbreak{}mjs}, \code{js/\allowbreak{}objects.\allowbreak{}mjs}, \code{js/\allowbreak{}params.\allowbreak{}mjs} & forms 1 to 12 in plain JavaScript \\
+\code{js/\allowbreak{}pitfalls.\allowbreak{}mjs} & six pitfalls \\
+\code{js/\allowbreak{}props.\allowbreak{}jsx} & props and children P1 to P7, rendered with \code{renderToStaticMarkup} \\
+\code{ts/\allowbreak{}arrays.\allowbreak{}ts}, \code{ts/\allowbreak{}objects.\allowbreak{}ts}, \code{ts/\allowbreak{}params.\allowbreak{}ts} & the same forms, typed \\
+\code{ts/\allowbreak{}types.\allowbreak{}ts} & TypeScript topics T1 to T5 (the only \code{@ts-{}expect-{}error} is in T5) \\
+\code{ts/\allowbreak{}props.\allowbreak{}tsx} & P1 to P7 in TypeScript \\
+\code{experiments/\allowbreak{}} & code that is supposed to fail to compile, and the real error messages \\
+\code{bonus/\allowbreak{}} & Bonus 2 experiments (part of \code{npm\ \allowbreak{}run\ \allowbreak{}all} and \code{npm\ \allowbreak{}run\ \allowbreak{}check}) \\
+\code{latex/\allowbreak{}} & Bonus 1: \code{guide.\allowbreak{}tex} and \code{guide.\allowbreak{}pdf} \\
+\bottomrule
+\end{longtable}
+}
+
+My data: albums and songs I listen to (Alice In Chains), dombyra kuis, and the tasks from my Assignment 3 Task Manager.
+
+
+\section{\texorpdfstring{Field guide}{Field guide}}
+
+A way to read every pattern: \textbf{the left side has the same shape as the value, and every name you write in that shape becomes a variable.} For each form I also write the "plain lines" version, one line per variable, because that is exactly what the pattern does.
+
+\subsection{\texorpdfstring{Form 1: values by position, \code{const\ \allowbreak{}[\allowbreak{}x,\allowbreak{}\ \allowbreak{}y]\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}f(\allowbreak{})\allowbreak{}}}{Form 1: values by position, const [x, y] = f()}}
+
+\textbf{Syntax:} \code{const\ \allowbreak{}[\allowbreak{}shortest,\allowbreak{}\ \allowbreak{}longest]\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}shortestAndLongest(\allowbreak{}dirt)\allowbreak{}}
+
+\textbf{Example} (from \code{js/\allowbreak{}arrays.\allowbreak{}mjs}):
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+const dirt = [['Them Bones', 150], ['Dam That River', 189], ['Rain When I Die', 361], /* ... */]
+function shortestAndLongest(tracks) {
+  const sorted = [...tracks].sort((a, b) => a[1] - b[1]) // spread: copy, so dirt is not sorted
+  return [sorted[0], sorted[sorted.length - 1]]
+}
+const [shortest, longest] = shortestAndLongest(dirt)
+console.log('form 1:', shortest, longest)
+
+const [[shortName, shortSec], [longName]] = shortestAndLongest(dirt) // pairs inside the pair
+console.log('form 1 (nested):', shortName, shortSec, longName)
+
+const [p, q, r] = minMax([5, 1])
+console.log('form 1 (too many names):', p, q, r)
+\end{lstlisting}
+\end{minipage}\par
+
+\textbf{Output:}
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+form 1: [ 'Them Bones', 150 ] [ 'Rain When I Die', 361 ]
+form 1 (nested): Them Bones 150 Rain When I Die
+form 1 (too many names): 1 5 undefined
+\end{lstlisting}
+\end{minipage}\par
+
+\textbf{Plain lines:} \code{const\ \allowbreak{}pair\ \allowbreak{}=\allowbreak{}\ \allowbreak{}shortestAndLongest(\allowbreak{}dirt)\allowbreak{};\allowbreak{}\ \allowbreak{}const\ \allowbreak{}shortest\ \allowbreak{}=\allowbreak{}\ \allowbreak{}pair[\allowbreak{}0]\allowbreak{};\allowbreak{}\ \allowbreak{}const\ \allowbreak{}longest\ \allowbreak{}=\allowbreak{}\ \allowbreak{}pair[\allowbreak{}1]\allowbreak{}} (this version is also in the file and prints the same names). That is \emph{almost} true: Bonus 2 shows that the pattern really calls the iterator, not \code{[\allowbreak{}0]\allowbreak{}} and \code{[\allowbreak{}1]\allowbreak{}}.
+
+\textbf{Use it when:} a function gives back a small, fixed group of values whose meaning comes from the position, like \code{useState} / \code{useReducer} (\code{[\allowbreak{}state,\allowbreak{}\ \allowbreak{}dispatch]\allowbreak{}}) or a \code{[\allowbreak{}min,\allowbreak{}\ \allowbreak{}max]\allowbreak{}} pair. The caller picks the names, which is why React hooks return arrays and not objects.
+
+\textbf{Watch out:} the names have no connection to the values except the position. Ask for more names than there are items and you silently get \code{undefined} (the \code{r} above). If the order of the function's return value changes, every caller is wrong and nothing warns you.
+
+\subsection{\texorpdfstring{Form 2: skip an item and collect the rest, \code{const\ \allowbreak{}[\allowbreak{},\allowbreak{}\ \allowbreak{}second,\allowbreak{}\ \allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}others]\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}list}}{Form 2: skip an item and collect the rest, const [, second, ...others] = list}}
+
+\textbf{Syntax:} \code{const\ \allowbreak{}[\allowbreak{},\allowbreak{}\ \allowbreak{}secondKui,\allowbreak{}\ \allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}remainingKuis]\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}kuis}
+
+\textbf{Example} (from \code{js/\allowbreak{}arrays.\allowbreak{}mjs}):
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+const kuis = ['Adai', 'Sary-Arka', 'Balbyrauyn', 'Kishkentai', 'Akzhelen']
+const [, secondKui, ...remainingKuis] = kuis
+console.log('form 2:', secondKui, remainingKuis)
+
+const [, , third] = kuis
+const [onlyOne, ...nothingLeft] = ['Adai']
+console.log('form 2 (two holes):', third, '| rest of a 1-item list:', nothingLeft, onlyOne)
+
+remainingKuis.push('Ken Tolgau')
+console.log('form 2 (rest is a copy):', kuis.length, remainingKuis.length)
+\end{lstlisting}
+\end{minipage}\par
+
+\textbf{Output:}
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+form 2: Sary-Arka [ 'Balbyrauyn', 'Kishkentai', 'Akzhelen' ]
+form 2 (two holes): Balbyrauyn | rest of a 1-item list: [] Adai
+form 2 (rest is a copy): 5 4
+\end{lstlisting}
+\end{minipage}\par
+
+\textbf{Plain lines:} \code{const\ \allowbreak{}secondKui\ \allowbreak{}=\allowbreak{}\ \allowbreak{}kuis[\allowbreak{}1]\allowbreak{};\allowbreak{}\ \allowbreak{}const\ \allowbreak{}remainingKuis\ \allowbreak{}=\allowbreak{}\ \allowbreak{}kuis.\allowbreak{}slice(\allowbreak{}2)\allowbreak{}}.
+
+\textbf{Use it when:} you want the head of a list separately from the tail (\code{[\allowbreak{}first,\allowbreak{}\ \allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}rest]\allowbreak{}}), or you want to ignore a leading item such as the full match of a regular expression (\code{const\ \allowbreak{}[\allowbreak{},\allowbreak{}\ \allowbreak{}year,\allowbreak{}\ \allowbreak{}month]\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}/\allowbreak{}(\allowbreak{}\textbackslash{}d+)\allowbreak{}-{}(\allowbreak{}\textbackslash{}d+)\allowbreak{}/\allowbreak{}.\allowbreak{}exec(\allowbreak{}s)\allowbreak{}}; TypeScript's own compiler does this, see Bonus 3).
+
+\textbf{Watch out:}
+\begin{itemize}
+\item Each comma is one position. \code{[\allowbreak{},\allowbreak{}\ \allowbreak{},\allowbreak{}\ \allowbreak{}third]\allowbreak{}} is easy to miscount; for more than one hole an index (\code{kuis[\allowbreak{}2]\allowbreak{}}) is clearer.
+\item The rest element must be \textbf{last} (\code{[\allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}rest,\allowbreak{}\ \allowbreak{}last]\allowbreak{}} is a SyntaxError) and is always a \textbf{new array}, \code{[\allowbreak{}]\allowbreak{}} when nothing is left, never \code{undefined}.
+\item \textbf{Rest vs spread.} Same three dots, opposite jobs. In a \emph{pattern} (left side) \code{.\allowbreak{}.\allowbreak{}.\allowbreak{}rest} \textbf{collects} many items into one array. In an \emph{expression} (right side) \code{[\allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}kuis]\allowbreak{}} \textbf{expands} one array into many items. \code{const\ \allowbreak{}[\allowbreak{}firstKui,\allowbreak{}\ \allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}tail]\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}[\allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}kuis]\allowbreak{}} uses both on one line.
+\end{itemize}
+
+\subsection{\texorpdfstring{Form 3: swap two variables, \code{[\allowbreak{}a,\allowbreak{}\ \allowbreak{}b]\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}[\allowbreak{}b,\allowbreak{}\ \allowbreak{}a]\allowbreak{}}}{Form 3: swap two variables, [a, b] = [b, a]}}
+
+\textbf{Syntax:} \code{[\allowbreak{}nowPlaying,\allowbreak{}\ \allowbreak{}upNext]\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}[\allowbreak{}upNext,\allowbreak{}\ \allowbreak{}nowPlaying]\allowbreak{}}
+
+\textbf{Example} (from \code{js/\allowbreak{}arrays.\allowbreak{}mjs}):
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+let nowPlaying = 'Would?'
+let upNext = 'Rooster'
+;[nowPlaying, upNext] = [upNext, nowPlaying]
+console.log('form 3:', nowPlaying, '|', upNext)
+
+const queue = ['Nutshell', 'Rotten Apple', 'Brother']
+;[queue[0], queue[2]] = [queue[2], queue[0]]
+console.log('form 3 (array items):', queue)
+\end{lstlisting}
+\end{minipage}\par
+
+\textbf{Output:}
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+form 3: Rooster | Would?
+form 3 (array items): [ 'Brother', 'Rotten Apple', 'Nutshell' ]
+\end{lstlisting}
+\end{minipage}\par
+
+\textbf{Plain lines:} \code{const\ \allowbreak{}temp\ \allowbreak{}=\allowbreak{}\ \allowbreak{}[\allowbreak{}upNext,\allowbreak{}\ \allowbreak{}nowPlaying]\allowbreak{};\allowbreak{}\ \allowbreak{}nowPlaying\ \allowbreak{}=\allowbreak{}\ \allowbreak{}temp[\allowbreak{}0]\allowbreak{};\allowbreak{}\ \allowbreak{}upNext\ \allowbreak{}=\allowbreak{}\ \allowbreak{}temp[\allowbreak{}1]\allowbreak{}}. The right side is a complete new array \textbf{before} anything is assigned; that hidden temporary is why the swap works. Two plain lines \code{a\ \allowbreak{}=\allowbreak{}\ \allowbreak{}b;\allowbreak{}\ \allowbreak{}b\ \allowbreak{}=\allowbreak{}\ \allowbreak{}a} do not swap (Bonus 2, D2.5 shows \code{Rooster\ \allowbreak{}Rooster}).
+
+\textbf{Use it when:} swapping two variables or two items of an array (sorting, shuffling, moving a song up in a queue).
+
+\textbf{Watch out:} this is an \emph{assignment}, not a declaration, and the line starts with \code{[\allowbreak{}}. Without the semicolon on the line before, JavaScript joins it to the previous line (\code{\textquotesingle{}Rooster\textquotesingle{}[\allowbreak{}nowPlaying,\allowbreak{}\ \allowbreak{}upNext]\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}}). I write a leading \code{;\allowbreak{}}. Also, the variables must be \code{let}.
+
+\subsection{\texorpdfstring{Form 4: default values, \code{const\ \allowbreak{}[\allowbreak{}a\ \allowbreak{}=\allowbreak{}\ \allowbreak{}1,\allowbreak{}\ \allowbreak{}b\ \allowbreak{}=\allowbreak{}\ \allowbreak{}2]\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}[\allowbreak{}]\allowbreak{}}}{Form 4: default values, const [a = 1, b = 2] = []}}
+
+\textbf{Syntax:} \code{const\ \allowbreak{}[\allowbreak{}volume\ \allowbreak{}=\allowbreak{}\ \allowbreak{}50,\allowbreak{}\ \allowbreak{}balance\ \allowbreak{}=\allowbreak{}\ \allowbreak{}0]\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}[\allowbreak{}]\allowbreak{}}
+
+\textbf{Example} (from \code{js/\allowbreak{}arrays.\allowbreak{}mjs}):
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+const [volume = 50, balance = 0] = []
+console.log('form 4:', volume, balance)
+const [bpm = 120, key = 'C'] = [96]
+console.log('form 4 (one given):', bpm, key)
+const [d1 = 'default', d2 = 'default', d3 = 'default', d4 = 'default'] = [undefined, null, 0, '']
+console.log('form 4 (undefined/null/0/empty):', d1, d2, d3, JSON.stringify(d4))
+const [h1 = 'filled', h2 = 'filled'] = [, 'given']
+console.log('form 4 (hole):', h1, h2)
+\end{lstlisting}
+\end{minipage}\par
+
+\textbf{Output:}
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+form 4: 50 0
+form 4 (one given): 96 C
+form 4 (undefined/null/0/empty): default null 0 ""
+form 4 (hole): filled given
+\end{lstlisting}
+\end{minipage}\par
+
+\textbf{Plain lines:} \code{const\ \allowbreak{}bpm\ \allowbreak{}=\allowbreak{}\ \allowbreak{}arr[\allowbreak{}0]\allowbreak{}\ \allowbreak{}=\allowbreak{}=\allowbreak{}=\allowbreak{}\ \allowbreak{}undefined\ \allowbreak{}?\ \allowbreak{}120\ \allowbreak{}:\allowbreak{}\ \allowbreak{}arr[\allowbreak{}0]\allowbreak{}}. Note: \code{=\allowbreak{}=\allowbreak{}=\allowbreak{}\ \allowbreak{}undefined}, not \code{|\allowbreak{}|\allowbreak{}}.
+
+\textbf{Use it when:} a position may be missing, for example optional parts of a version string or of a parsed command.
+
+\textbf{Watch out:} only \code{undefined} (and a hole, which reads as \code{undefined}) triggers the default. \code{null}, \code{0}, \code{\textquotesingle{}\textquotesingle{}} and \code{false} are kept. This is the opposite of \code{x\ \allowbreak{}|\allowbreak{}|\allowbreak{}\ \allowbreak{}\textquotesingle{}default\textquotesingle{}}, which would replace all four. The default expression is evaluated only when it is needed (Bonus 2, D2.1).
+
+\subsection{\texorpdfstring{Form 5: properties by name, \code{let\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}a,\allowbreak{}\ \allowbreak{}b\ \allowbreak{}\}\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}t}}{Form 5: properties by name, let \{ a, b \} = t}}
+
+\textbf{Syntax:} \code{let\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}band,\allowbreak{}\ \allowbreak{}year\ \allowbreak{}\}\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}album}
+
+\textbf{Example} (from \code{js/\allowbreak{}objects.\allowbreak{}mjs}):
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+const album = { name: 'Dirt', band: 'Alice In Chains', year: 1992, label: 'Columbia',
+  tracks: [/* ... */], producer: { name: 'Dave Jerden', city: 'Los Angeles' } }
+let { band, year } = album
+console.log('form 5:', band, year)
+year = year + 1
+console.log('form 5 (variable is a copy):', year, album.year)
+const { genre } = album
+console.log('form 5 (missing):', genre)
+const { year: y1, band: b1 } = album
+console.log('form 5 (any order):', b1, y1)
+\end{lstlisting}
+\end{minipage}\par
+
+\textbf{Output:}
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+form 5: Alice In Chains 1992
+form 5 (variable is a copy): 1993 1992
+form 5 (missing): undefined
+form 5 (any order): Alice In Chains 1992
+\end{lstlisting}
+\end{minipage}\par
+
+\textbf{Plain lines:} \code{let\ \allowbreak{}band\ \allowbreak{}=\allowbreak{}\ \allowbreak{}album.\allowbreak{}band;\allowbreak{}\ \allowbreak{}let\ \allowbreak{}year\ \allowbreak{}=\allowbreak{}\ \allowbreak{}album.\allowbreak{}year}.
+
+\textbf{Use it when:} you need a few fields of an object several times; the code below gets shorter and the reader sees at the top which fields are used. It is how React components read props (P1).
+
+\textbf{Watch out:} the variable is a new binding holding the \emph{value}. Changing \code{year} does not change \code{album.\allowbreak{}year} (but if the value is an object, both point to the same object, see pitfall 4). A misspelled name is not an error in JavaScript, it is just \code{undefined}.
+
+\subsection{\texorpdfstring{Form 6: rename while you take it, \code{const\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}a:\allowbreak{}\ \allowbreak{}alpha\ \allowbreak{}\}\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}t}}{Form 6: rename while you take it, const \{ a: alpha \} = t}}
+
+\textbf{Syntax:} \code{const\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}name:\allowbreak{}\ \allowbreak{}albumName,\allowbreak{}\ \allowbreak{}label:\allowbreak{}\ \allowbreak{}recordLabel\ \allowbreak{}\}\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}album}
+
+\textbf{Example} (from \code{js/\allowbreak{}objects.\allowbreak{}mjs}):
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+const { name: albumName, label: recordLabel } = album
+console.log('form 6:', albumName, recordLabel)
+const song = { name: 'Would?', seconds: 207 }
+const { name: songName } = song
+console.log('form 6 (no clash):', albumName, '/', songName)
+try { console.log(name) } catch (error) {
+  console.log('form 6 (old name):', error.constructor.name, error.message)
+}
+\end{lstlisting}
+\end{minipage}\par
+
+\textbf{Output:}
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+form 6: Dirt Columbia
+form 6 (no clash): Dirt / Would?
+form 6 (old name): ReferenceError name is not defined
+\end{lstlisting}
+\end{minipage}\par
+
+\textbf{Plain lines:} \code{const\ \allowbreak{}albumName\ \allowbreak{}=\allowbreak{}\ \allowbreak{}album.\allowbreak{}name;\allowbreak{}\ \allowbreak{}const\ \allowbreak{}songName\ \allowbreak{}=\allowbreak{}\ \allowbreak{}song.\allowbreak{}name}.
+
+\textbf{Use it when:} two objects have the same property name (\code{album.\allowbreak{}name} and \code{song.\allowbreak{}name}), or the property name is unclear in this place.
+
+\textbf{Watch out:} \textbf{source on the left of the colon, new variable on the right.} The left name (\code{name}) is \emph{not} declared. In TypeScript this colon is the classic trap, because it looks like a type annotation (topic T1).
+
+\subsection{\texorpdfstring{Form 7: default values, \code{const\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}a\ \allowbreak{}=\allowbreak{}\ \allowbreak{}1\ \allowbreak{}\}\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}t}}{Form 7: default values, const \{ a = 1 \} = t}}
+
+\textbf{Syntax:} \code{const\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}priority\ \allowbreak{}=\allowbreak{}\ \allowbreak{}\textquotesingle{}normal\textquotesingle{},\allowbreak{}\ \allowbreak{}status:\allowbreak{}\ \allowbreak{}taskStatus\ \allowbreak{}=\allowbreak{}\ \allowbreak{}\textquotesingle{}todo\textquotesingle{}\ \allowbreak{}\}\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}myTask}
+
+\textbf{Example} (from \code{js/\allowbreak{}objects.\allowbreak{}mjs}):
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+const myTask = { id: 't2', title: 'Practice dombyra', status: 'in-progress' }
+const { priority = 'normal', status: taskStatus = 'todo' } = myTask
+console.log('form 7:', priority, taskStatus)
+const { rating: stars = 3 } = album
+console.log('form 7 (rename + default):', stars)
+const { note = 'no note' } = { note: null }
+const { note: note2 = 'no note' } = { note: undefined }
+console.log('form 7 (null vs undefined):', note, '|', note2)
+\end{lstlisting}
+\end{minipage}\par
+
+\textbf{Output:}
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+form 7: normal in-progress
+form 7 (rename + default): 3
+form 7 (null vs undefined): null | no note
+\end{lstlisting}
+\end{minipage}\par
+
+\textbf{Plain lines:} \code{const\ \allowbreak{}priority\ \allowbreak{}=\allowbreak{}\ \allowbreak{}myTask.\allowbreak{}priority\ \allowbreak{}=\allowbreak{}=\allowbreak{}=\allowbreak{}\ \allowbreak{}undefined\ \allowbreak{}?\ \allowbreak{}\textquotesingle{}normal\textquotesingle{}\ \allowbreak{}:\allowbreak{}\ \allowbreak{}myTask.\allowbreak{}priority}.
+
+\textbf{Use it when:} an option is usually not given (task priority, page size, volume).
+
+\textbf{Watch out:} order when you combine rename and default is \code{source:\allowbreak{}\ \allowbreak{}newName\ \allowbreak{}=\allowbreak{}\ \allowbreak{}default}. And again, \code{null} is a value: data from JSON or a database often uses \code{null} for "nothing", and then the default does not apply (pitfall 2, P6).
+
+\subsection{\texorpdfstring{Form 8: rest in an object, \code{const\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}a,\allowbreak{}\ \allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}others\ \allowbreak{}\}\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}t}}{Form 8: rest in an object, const \{ a, ...others \} = t}}
+
+\textbf{Syntax:} \code{const\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}tracks,\allowbreak{}\ \allowbreak{}producer,\allowbreak{}\ \allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}albumInfo\ \allowbreak{}\}\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}album}
+
+\textbf{Example} (from \code{js/\allowbreak{}objects.\allowbreak{}mjs}):
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+const { tracks, producer, ...albumInfo } = album
+console.log('form 8:', albumInfo)
+const { id: _droppedId, ...taskWithoutId } = myTask
+console.log('form 8 (without id):', taskWithoutId, '| original still has id:', myTask.id)
+class Track {
+  constructor(n, s) { this.n = n; this.s = s }
+  minutes() { return (this.s / 60).toFixed(1) }
+}
+const { ...plainTrack } = new Track('Rooster', 375)
+console.log('form 8 (prototype is lost):', plainTrack, typeof plainTrack.minutes)
+\end{lstlisting}
+\end{minipage}\par
+
+\textbf{Output:}
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+form 8: {
+  name: 'Dirt',
+  band: 'Alice In Chains',
+  year: 1992,
+  label: 'Columbia'
+}
+form 8 (without id): { title: 'Practice dombyra', status: 'in-progress' } | original still has id: t2
+form 8 (prototype is lost): { n: 'Rooster', s: 375 } undefined
+\end{lstlisting}
+\end{minipage}\par
+
+\textbf{Plain lines:} \code{const\ \allowbreak{}albumInfo\ \allowbreak{}=\allowbreak{}\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}album\ \allowbreak{}\}\allowbreak{};\allowbreak{}\ \allowbreak{}delete\ \allowbreak{}albumInfo.\allowbreak{}tracks;\allowbreak{}\ \allowbreak{}delete\ \allowbreak{}albumInfo.\allowbreak{}producer}.
+
+\textbf{Use it when:} you want "everything except these": removing a field without mutating the original (immutable updates in a reducer), or separating your own props from the ones you pass on (P4).
+
+\textbf{Watch out:} the rest object is a \textbf{shallow} copy of the \textbf{own, enumerable} properties only. Methods from a class prototype are lost (\code{minutes} is \code{undefined} above), and nested objects are shared, not copied (pitfall 4). The name you take out first is excluded even if you never use it, which is why I named it \code{\_\allowbreak{}droppedId}.
+
+\subsection{\texorpdfstring{Form 9: nested patterns, \code{const\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}p:\allowbreak{}\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}x\ \allowbreak{}\}\allowbreak{},\allowbreak{}\ \allowbreak{}list:\allowbreak{}\ \allowbreak{}[\allowbreak{}first]\allowbreak{}\ \allowbreak{}\}\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}t}}{Form 9: nested patterns, const \{ p: \{ x \}, list: [first] \} = t}}
+
+\textbf{Syntax:} \code{const\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}producer:\allowbreak{}\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}name:\allowbreak{}\ \allowbreak{}producerName,\allowbreak{}\ \allowbreak{}city\ \allowbreak{}\}\allowbreak{},\allowbreak{}\ \allowbreak{}tracks:\allowbreak{}\ \allowbreak{}[\allowbreak{}opener,\allowbreak{}\ \allowbreak{},\allowbreak{}\ \allowbreak{}thirdTrack]\allowbreak{}\ \allowbreak{}\}\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}album}
+
+\textbf{Example} (from \code{js/\allowbreak{}objects.\allowbreak{}mjs}):
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+const {
+  producer: { name: producerName, city },
+  tracks: [opener, , thirdTrack],
+} = album
+console.log('form 9:', producerName, city, opener, thirdTrack)
+const { mastering: { engineer = 'unknown' } = {} } = album
+console.log('form 9 (missing branch with default):', engineer)
+try {
+  const { mastering: { engineer: e2 } } = album
+} catch (error) {
+  console.log('form 9 (missing branch):', error.message)
+}
+\end{lstlisting}
+\end{minipage}\par
+
+\textbf{Output:}
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+form 9: Dave Jerden Los Angeles Them Bones Rain When I Die
+form 9 (missing branch with default): unknown
+form 9 (missing branch): Cannot read properties of undefined (reading 'engineer')
+\end{lstlisting}
+\end{minipage}\par
+
+\textbf{Plain lines:} \code{const\ \allowbreak{}producerName\ \allowbreak{}=\allowbreak{}\ \allowbreak{}album.\allowbreak{}producer.\allowbreak{}name;\allowbreak{}\ \allowbreak{}const\ \allowbreak{}city\ \allowbreak{}=\allowbreak{}\ \allowbreak{}album.\allowbreak{}producer.\allowbreak{}city;\allowbreak{}\ \allowbreak{}const\ \allowbreak{}opener\ \allowbreak{}=\allowbreak{}\ \allowbreak{}album.\allowbreak{}tracks[\allowbreak{}0]\allowbreak{};\allowbreak{}\ \allowbreak{}const\ \allowbreak{}thirdTrack\ \allowbreak{}=\allowbreak{}\ \allowbreak{}album.\allowbreak{}tracks[\allowbreak{}2]\allowbreak{}}.
+
+\textbf{Use it when:} the data has a known shape and you need values from inside it, e.g. the first item of a list inside an object.
+
+\textbf{Watch out:} \code{producer} and \code{tracks} are only the \textbf{path}, they do not become variables. If any level on the path is missing, the line throws. The fix is a default for the branch (\code{=\allowbreak{}\ \allowbreak{}\{\allowbreak{}\}\allowbreak{}}), but deep patterns become hard to read quickly; Bonus 2 (D5.1) shows a refactoring.
+
+\subsection{\texorpdfstring{Form 10: a computed key, \code{const\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}[\allowbreak{}key]\allowbreak{}:\allowbreak{}\ \allowbreak{}value\ \allowbreak{}\}\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}t}}{Form 10: a computed key, const \{ [key]: value \} = t}}
+
+\textbf{Syntax:} \code{const\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}[\allowbreak{}wanted]\allowbreak{}:\allowbreak{}\ \allowbreak{}list\ \allowbreak{}\}\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}tasksByStatus}
+
+\textbf{Example} (from \code{js/\allowbreak{}objects.\allowbreak{}mjs}):
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+const tasksByStatus = {
+  todo: ['Buy strings', 'Return book'],
+  'in-progress': ['Practice dombyra'],
+  done: ['Assignment 3'],
+}
+for (const wanted of ['todo', 'done']) {
+  const { [wanted]: list } = tasksByStatus
+  console.log('form 10:', wanted, '->', list)
+}
+const { ['in-progress']: active, 'done': finished } = tasksByStatus
+console.log('form 10 (dash in key):', active, finished)
+const pick = 'archived'
+const { [pick]: archived = [], ...others } = tasksByStatus
+console.log('form 10 (default, rest):', archived, Object.keys(others))
+\end{lstlisting}
+\end{minipage}\par
+
+\textbf{Output:}
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+form 10: todo -> [ 'Buy strings', 'Return book' ]
+form 10: done -> [ 'Assignment 3' ]
+form 10 (dash in key): [ 'Practice dombyra' ] [ 'Assignment 3' ]
+form 10 (default, rest): [] [ 'todo', 'in-progress', 'done' ]
+\end{lstlisting}
+\end{minipage}\par
+
+\textbf{Plain lines:} \code{const\ \allowbreak{}list\ \allowbreak{}=\allowbreak{}\ \allowbreak{}tasksByStatus[\allowbreak{}wanted]\allowbreak{}}.
+
+\textbf{Use it when:} the key is only known at runtime, \emph{combined} with a default or a rest ("take this key out, keep the others"). For a plain read \code{obj[\allowbreak{}key]\allowbreak{}} is shorter.
+
+\textbf{Watch out:} a computed key \textbf{must} be renamed (\code{\{\allowbreak{}\ \allowbreak{}[\allowbreak{}wanted]\allowbreak{}\ \allowbreak{}\}\allowbreak{}} alone is a SyntaxError, there would be no variable name). Keys that are not valid identifiers, like \code{\textquotesingle{}in-{}progress\textquotesingle{}}, can only be taken with brackets or quotes.
+
+\subsection{\texorpdfstring{Form 11: patterns in parameters, with defaults, \code{function\ \allowbreak{}f(\allowbreak{}\{\allowbreak{}\ \allowbreak{}a\ \allowbreak{}=\allowbreak{}\ \allowbreak{}1,\allowbreak{}\ \allowbreak{}b\ \allowbreak{}\}\allowbreak{}:\allowbreak{}\ \allowbreak{}Options\ \allowbreak{}=\allowbreak{}\ \allowbreak{}\{\allowbreak{}\}\allowbreak{})\allowbreak{}}}{Form 11: patterns in parameters, with defaults, function f(\{ a = 1, b \}: Options = \{\})}}
+
+\textbf{Syntax:} \code{function\ \allowbreak{}makePlaylist(\allowbreak{}\{\allowbreak{}\ \allowbreak{}name\ \allowbreak{}=\allowbreak{}\ \allowbreak{}\textquotesingle{}Untitled\textquotesingle{},\allowbreak{}\ \allowbreak{}shuffle\ \allowbreak{}=\allowbreak{}\ \allowbreak{}false,\allowbreak{}\ \allowbreak{}repeat\ \allowbreak{}=\allowbreak{}\ \allowbreak{}\textquotesingle{}off\textquotesingle{},\allowbreak{}\ \allowbreak{}songs\ \allowbreak{}=\allowbreak{}\ \allowbreak{}[\allowbreak{}]\allowbreak{}\ \allowbreak{}\}\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}\{\allowbreak{}\}\allowbreak{})\allowbreak{}}
+
+\textbf{Example} (from \code{js/\allowbreak{}params.\allowbreak{}mjs}):
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+function makePlaylist({ name = 'Untitled', shuffle = false, repeat = 'off', songs = [] } = {}) {
+  return `${name} | shuffle=${shuffle} | repeat=${repeat} | ${songs.length} songs`
+}
+console.log('form 11:', makePlaylist({ name: 'Grunge', songs: ['Would?', 'Rooster'] }))
+console.log('form 11 (repeat only):', makePlaylist({ repeat: 'one' }))
+console.log('form 11 (no argument):', makePlaylist())
+function noOuterDefault({ shuffle = false }) { return shuffle }
+try { noOuterDefault() } catch (error) { console.log('form 11 (no "= {}"):', error.message) }
+
+const describe = ([albumTitle, stars = 0]) => `${albumTitle}: ${'*'.repeat(stars)}`
+console.log('form 11b:', ratings.map(describe))
+\end{lstlisting}
+\end{minipage}\par
+
+\textbf{Output:}
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+form 11: Grunge | shuffle=false | repeat=off | 2 songs
+form 11 (repeat only): Untitled | shuffle=false | repeat=one | 0 songs
+form 11 (no argument): Untitled | shuffle=false | repeat=off | 0 songs
+form 11 (no "= {}"): Cannot read properties of undefined (reading 'shuffle')
+form 11b: [ 'Dirt: *****', 'Facelift: ****', 'Jar of Flies: *****' ]
+\end{lstlisting}
+\end{minipage}\par
+
+\textbf{Plain lines} (also in the file as \code{makePlaylistByHand}): \code{function\ \allowbreak{}f(\allowbreak{}options)\allowbreak{}\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}if\ \allowbreak{}(\allowbreak{}options\ \allowbreak{}=\allowbreak{}=\allowbreak{}=\allowbreak{}\ \allowbreak{}undefined)\allowbreak{}\ \allowbreak{}options\ \allowbreak{}=\allowbreak{}\ \allowbreak{}\{\allowbreak{}\}\allowbreak{};\allowbreak{}\ \allowbreak{}const\ \allowbreak{}name\ \allowbreak{}=\allowbreak{}\ \allowbreak{}options.\allowbreak{}name\ \allowbreak{}=\allowbreak{}=\allowbreak{}=\allowbreak{}\ \allowbreak{}undefined\ \allowbreak{}?\ \allowbreak{}\textquotesingle{}Untitled\textquotesingle{}\ \allowbreak{}:\allowbreak{}\ \allowbreak{}options.\allowbreak{}name;\allowbreak{}\ \allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}\ \allowbreak{}\}\allowbreak{}}
+
+\textbf{Use it when:} a function has more than two or three options, or options that are often left out. Named options can be given in any order and the call reads like a sentence. In TypeScript the type goes after the \textbf{whole} pattern: \code{(\allowbreak{}\{\allowbreak{}\ \allowbreak{}name\ \allowbreak{}=\allowbreak{}\ \allowbreak{}\textquotesingle{}Untitled\textquotesingle{}\ \allowbreak{}\}\allowbreak{}:\allowbreak{}\ \allowbreak{}PlaylistOptions\ \allowbreak{}=\allowbreak{}\ \allowbreak{}\{\allowbreak{}\}\allowbreak{})\allowbreak{}}.
+
+\textbf{Watch out:} there are two different defaults. \code{shuffle\ \allowbreak{}=\allowbreak{}\ \allowbreak{}false} is for one field when the object exists; \code{=\allowbreak{}\ \allowbreak{}\{\allowbreak{}\}\allowbreak{}} at the end is for the \textbf{whole argument}. Without \code{=\allowbreak{}\ \allowbreak{}\{\allowbreak{}\}\allowbreak{}}, calling with no argument throws (shown above). In TypeScript the outer default also makes the parameter optional.
+
+\subsection{\texorpdfstring{Form 12: patterns in loops, \code{for\ \allowbreak{}(\allowbreak{}const\ \allowbreak{}[\allowbreak{}k,\allowbreak{}\ \allowbreak{}v]\allowbreak{}\ \allowbreak{}of\ \allowbreak{}Object.\allowbreak{}entries(\allowbreak{}o)\allowbreak{})\allowbreak{}} and Map entries}{Form 12: patterns in loops, for (const [k, v] of Object.entries(o)) and Map entries}}
+
+\textbf{Syntax:} \code{for\ \allowbreak{}(\allowbreak{}const\ \allowbreak{}[\allowbreak{}day,\allowbreak{}\ \allowbreak{}minutes]\allowbreak{}\ \allowbreak{}of\ \allowbreak{}Object.\allowbreak{}entries(\allowbreak{}minutesPractised)\allowbreak{})\allowbreak{}}
+
+\textbf{Example} (from \code{js/\allowbreak{}params.\allowbreak{}mjs}):
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+const minutesPractised = { monday: 25, tuesday: 0, wednesday: 40 }
+for (const [day, minutes] of Object.entries(minutesPractised)) {
+  console.log('form 12:', day.padEnd(9), minutes ? `${minutes} min` : 'skipped')
+}
+const tuning = new Map([['dombyra', 'D-G'], ['guitar', 'E-A-D-G-B-E'], ['bass', 'E-A-D-G']])
+for (const [instrument, notes] of tuning) {
+  console.log('form 12 (Map):', instrument, '=', notes)
+}
+for (const [index, { title }] of tasks.entries()) {
+  console.log('form 12 (index):', index + 1, title)
+}
+const doubled = Object.fromEntries(Object.entries(minutesPractised).map(([d, m]) => [d, m * 2]))
+console.log('form 12 (fromEntries):', doubled)
+\end{lstlisting}
+\end{minipage}\par
+
+\textbf{Output:}
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+form 12: monday    25 min
+form 12: tuesday   skipped
+form 12: wednesday 40 min
+form 12 (Map): dombyra = D-G
+form 12 (Map): guitar = E-A-D-G-B-E
+form 12 (Map): bass = E-A-D-G
+form 12 (index): 1 Buy strings
+form 12 (index): 2 Practice dombyra
+form 12 (index): 3 Assignment 3
+form 12 (fromEntries): { monday: 50, tuesday: 0, wednesday: 80 }
+\end{lstlisting}
+\end{minipage}\par
+
+\textbf{Plain lines:} \code{for\ \allowbreak{}(\allowbreak{}const\ \allowbreak{}entry\ \allowbreak{}of\ \allowbreak{}Object.\allowbreak{}entries(\allowbreak{}o)\allowbreak{})\allowbreak{}\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}const\ \allowbreak{}day\ \allowbreak{}=\allowbreak{}\ \allowbreak{}entry[\allowbreak{}0]\allowbreak{};\allowbreak{}\ \allowbreak{}const\ \allowbreak{}minutes\ \allowbreak{}=\allowbreak{}\ \allowbreak{}entry[\allowbreak{}1]\allowbreak{}\ \allowbreak{}\}\allowbreak{}}.
+
+\textbf{Use it when:} looping over key/value pairs (objects, Maps) or over a list of objects where you need two fields of each (\code{for\ \allowbreak{}(\allowbreak{}const\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}title,\allowbreak{}\ \allowbreak{}status\ \allowbreak{}\}\allowbreak{}\ \allowbreak{}of\ \allowbreak{}tasks)\allowbreak{}}). \code{array.\allowbreak{}entries(\allowbreak{})\allowbreak{}} gives the index for free.
+
+\textbf{Watch out:} \code{Object.\allowbreak{}entries} turns every key into a \textbf{string} (TypeScript types it as \code{string}, not your union of keys). A Map keeps the real key type. \code{for.\allowbreak{}.\allowbreak{}.\allowbreak{}in} gives keys only, and an array pattern there takes the key \textbf{string} apart letter by letter (Bonus 2, D3.3).
+
+
+\section{\texorpdfstring{Pitfalls}{Pitfalls}}
+
+All from \code{js/\allowbreak{}pitfalls.\allowbreak{}mjs}.
+
+\subsection{\texorpdfstring{Pitfall 1: destructuring \code{undefined} or \code{null} throws}{Pitfall 1: destructuring undefined or null throws}}
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+const library = [{ name: 'Dirt', year: 1992 }]
+const { year } = library.find((a) => a.name === 'Unplugged')   // find returns undefined
+const [first] = null
+const { year: safeYear } = library.find((a) => a.name === 'Unplugged') ?? {}
+\end{lstlisting}
+\end{minipage}\par
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+pitfall 1: TypeError
+pitfall 1: Cannot destructure property 'year' of 'library.find(...)' as it is undefined.
+pitfall 1 (array, null): null is not iterable
+pitfall 1 (fixed with ?? {}): undefined
+\end{lstlisting}
+\end{minipage}\par
+
+\textbf{Why:} an object pattern reads properties of the value, and \code{undefined} and \code{null} are the only two values in JavaScript that have no properties at all (even \code{5} can be read from, see pitfall 6). An array pattern asks for an iterator, and \code{null} has none. Fix: \code{??\ \allowbreak{}\{\allowbreak{}\}\allowbreak{}} (or \code{??\ \allowbreak{}[\allowbreak{}]\allowbreak{}}), or a parameter default \code{=\allowbreak{}\ \allowbreak{}\{\allowbreak{}\}\allowbreak{}}.
+
+\subsection{\texorpdfstring{Pitfall 2: a default applies to \code{undefined}, not to \code{null}}{Pitfall 2: a default applies to undefined, not to null}}
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+const fromJson = JSON.parse('{"title":"Return book","due":null}')
+const { due = 'no due date' } = fromJson
+const shown = due ?? 'no due date'
+\end{lstlisting}
+\end{minipage}\par
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+pitfall 2: null
+pitfall 2 (fixed with ??): no due date
+\end{lstlisting}
+\end{minipage}\par
+
+\textbf{Why:} the specification checks \code{value\ \allowbreak{}=\allowbreak{}=\allowbreak{}=\allowbreak{}\ \allowbreak{}undefined} to decide whether to use the default. \code{null} means "there is a value and it is empty", so it is kept. JSON has no \code{undefined}, so data from an API uses \code{null}, and the default silently never fires. Fix: \code{??}, which treats both as missing.
+
+\subsection{\texorpdfstring{Pitfall 3: assignment without \code{const}/\code{let} needs parentheses}{Pitfall 3: assignment without const/let needs parentheses}}
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+let artist, released
+// { artist, released } = { artist: 'Layne', released: 1995 }   -> SyntaxError
+;({ artist, released } = { artist: 'Mad Season', released: 1995 })
+\end{lstlisting}
+\end{minipage}\par
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+pitfall 3: SyntaxError - Unexpected token '='
+pitfall 3 (fixed with parentheses): Mad Season 1995
+\end{lstlisting}
+\end{minipage}\par
+
+\textbf{Why:} at the start of a statement \code{\{\allowbreak{}} opens a \textbf{block}, not an object. The parser reads \code{\{\allowbreak{}\ \allowbreak{}artist,\allowbreak{}\ \allowbreak{}released\ \allowbreak{}\}\allowbreak{}} as a block containing an expression, and then finds \code{=\allowbreak{}} with nothing to assign to. Parentheses force it to be an expression. (I had to use \code{eval} to keep the file running with a syntax error in it.)
+
+\subsection{\texorpdfstring{Pitfall 4: it copies references, not deep copies}{Pitfall 4: it copies references, not deep copies}}
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+const playlist = { name: 'Road trip', owner: { name: 'Asset' }, songs: ['Would?'] }
+const { owner, songs, ...rest } = playlist
+owner.name = 'Someone else'
+songs.push('Rooster')
+rest.name = 'Changed'
+console.log('pitfall 4:', playlist.owner.name, playlist.songs, playlist.name)
+\end{lstlisting}
+\end{minipage}\par
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+pitfall 4: Someone else [ 'Would?', 'Rooster' ] Road trip
+pitfall 4 (structuredClone is deep): Someone else | Clone
+\end{lstlisting}
+\end{minipage}\par
+
+\textbf{Why:} destructuring is just assignment, and assigning an object copies the reference. \code{owner} and \code{playlist.\allowbreak{}owner} are the same object, so changing one changes "both". \code{rest.\allowbreak{}name} was a string (primitive), so the rest object got its own copy. In React this is how you accidentally mutate state. \code{structuredClone} makes a real deep copy.
+
+\subsection{\texorpdfstring{Pitfall 5: object order does not matter, array order does}{Pitfall 5: object order does not matter, array order does}}
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+const point = { lat: 43.24, lng: 76.89 } // Almaty
+const { lng, lat } = point
+const asArray = [43.24, 76.89]
+const [lng2, lat2] = asArray // names in the wrong order
+\end{lstlisting}
+\end{minipage}\par
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+pitfall 5 (object, any order): 43.24 76.89
+pitfall 5 (array, order matters): lat = 76.89 lng = 43.24
+\end{lstlisting}
+\end{minipage}\par
+
+\textbf{Why:} an object pattern matches by \textbf{name}, an array pattern by \textbf{position}. Coordinates are the classic case, because some APIs use \code{[\allowbreak{}lat,\allowbreak{}\ \allowbreak{}lng]\allowbreak{}} and others (GeoJSON) \code{[\allowbreak{}lng,\allowbreak{}\ \allowbreak{}lat]\allowbreak{}}. Nothing warns you; Almaty ends up in the Indian Ocean.
+
+\subsection{\texorpdfstring{Pitfall 6 (extra): strings and numbers are not "nothing"}{Pitfall 6 (extra): strings and numbers are not "nothing"}}
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+const [firstLetter, ...restLetters] = 'Адай'
+const { toFixed } = 5
+\end{lstlisting}
+\end{minipage}\par
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+pitfall 6: А [ 'д', 'а', 'й' ]
+pitfall 6 (number boxed): function
+\end{lstlisting}
+\end{minipage}\par
+
+\textbf{Why:} a string is iterable, so an array pattern splits it into characters (by code point, Bonus 2 D1.3). An object pattern on a number does not throw: the number is temporarily wrapped in a \code{Number} object, so prototype methods can be read. Only \code{undefined} and \code{null} throw.
+
+
+\section{\texorpdfstring{Props and children}{Props and children}}
+
+A React component is a function that receives \textbf{one} object, \code{props}. The attributes you write in JSX become its fields, and whatever is written \textbf{between} the tags becomes one more field, called \code{children}. That is the whole idea; everything below is consequences of it. All outputs are from \code{js/\allowbreak{}props.\allowbreak{}jsx} and \code{ts/\allowbreak{}props.\allowbreak{}tsx}, rendered with \code{renderToStaticMarkup}. React's warnings go to \code{console.\allowbreak{}error}; my \code{show(\allowbreak{})\allowbreak{}} helper catches them and prints them as \code{React\ \allowbreak{}warning:\allowbreak{}} lines, so they are in \code{output.\allowbreak{}txt} too.
+
+\subsection{\texorpdfstring{P1: props is one object}{P1: props is one object}}
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+function AlbumCardRaw(props) {
+  console.log('P1 props object:', props)
+  return <article><h3>{props.name}</h3><p>{props.band}, {props.year}</p></article>
+}
+function AlbumCard({ name, band, year }) {
+  return <article><h3>{name}</h3><p>{band}, {year}</p></article>
+}
+show('P1 raw:    ', <AlbumCardRaw name="Dirt" band="Alice In Chains" year={1992} />)
+show('P1 pattern:', <AlbumCard name="Dirt" band="Alice In Chains" year={1992} />)
+show('P1 createElement:', createElement(AlbumCard, { name: 'Dirt', band: 'Alice In Chains', year: 1992 }))
+show('P1 year="1992" vs {1992}:', <>{<TypeOfYear year="1992" />}{<TypeOfYear year={1992} />}</>)
+\end{lstlisting}
+\end{minipage}\par
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+P1 props object: { name: 'Dirt', band: 'Alice In Chains', year: 1992 }
+P1 raw:     <article><h3>Dirt</h3><p>Alice In Chains, 1992</p></article>
+P1 pattern: <article><h3>Dirt</h3><p>Alice In Chains, 1992</p></article>
+P1 createElement: <article><h3>Dirt</h3><p>Alice In Chains, 1992</p></article>
+P1 year="1992" vs {1992}: <span>string</span><span>number</span>
+\end{lstlisting}
+\end{minipage}\par
+
+The log line shows what React really passes: one plain object. \code{function\ \allowbreak{}AlbumCard(\allowbreak{}\{\allowbreak{}\ \allowbreak{}name,\allowbreak{}\ \allowbreak{}band,\allowbreak{}\ \allowbreak{}year\ \allowbreak{}\}\allowbreak{})\allowbreak{}} is \textbf{form 11} (a pattern in the parameter list) containing \textbf{form 5} (properties by name). It is exactly \code{function\ \allowbreak{}AlbumCard(\allowbreak{}props)\allowbreak{}\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}const\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}name,\allowbreak{}\ \allowbreak{}band,\allowbreak{}\ \allowbreak{}year\ \allowbreak{}\}\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}props;\allowbreak{}\ \allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}\ \allowbreak{}\}\allowbreak{}}. JSX is only a function call: \code{<AlbumCard\ \allowbreak{}name=\allowbreak{}"Dirt"\ \allowbreak{}/\allowbreak{}>\allowbreak{}} becomes \code{createElement(\allowbreak{}AlbumCard,\allowbreak{}\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}name:\allowbreak{}\ \allowbreak{}\textquotesingle{}Dirt\textquotesingle{}\ \allowbreak{}\}\allowbreak{})\allowbreak{}} (with the new JSX transform, \code{jsx(\allowbreak{}AlbumCard,\allowbreak{}\ \allowbreak{}\{\allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}\}\allowbreak{})\allowbreak{}}), and the second argument \emph{is} \code{props}. A quoted attribute is always a string; \code{\{\allowbreak{}1992\}\allowbreak{}} passes a number.
+
+In TypeScript (\code{ts/\allowbreak{}props.\allowbreak{}tsx}) the type describes the whole object and goes after the pattern: \code{function\ \allowbreak{}AlbumCard(\allowbreak{}\{\allowbreak{}\ \allowbreak{}name,\allowbreak{}\ \allowbreak{}band,\allowbreak{}\ \allowbreak{}year\ \allowbreak{}\}\allowbreak{}:\allowbreak{}\ \allowbreak{}AlbumCardProps)\allowbreak{}}. Writing \code{year=\allowbreak{}"1992"} is then a compile error: \code{error\ \allowbreak{}TS2322:\allowbreak{}\ \allowbreak{}Type\ \allowbreak{}\textquotesingle{}string\textquotesingle{}\ \allowbreak{}is\ \allowbreak{}not\ \allowbreak{}assignable\ \allowbreak{}to\ \allowbreak{}type\ \allowbreak{}\textquotesingle{}number\textquotesingle{}.\allowbreak{}}
+
+\subsection{\texorpdfstring{P2: children is only a prop}{P2: children is only a prop}}
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+function Note({ children }) { return <p className="note">{children}</p> }
+show('P2 between tags:  ', <Note>Buy new dombyra strings</Note>)
+show('P2 children prop: ', <Note children="Buy new dombyra strings" />)
+show('P2 createElement: ', createElement(Note, null, 'Buy new dombyra strings'))
+show('P2 both (tags win):', <Note children="from the attribute">from between the tags</Note>)
+show('P2 one child:      ', <CountChildren>only</CountChildren>)
+show('P2 three children: ', <CountChildren><b>a</b><b>b</b><b>c</b></CountChildren>)
+show('P2 text + {var}:   ', <CountChildren>Hello {'Asset'}!</CountChildren>)
+\end{lstlisting}
+\end{minipage}\par
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+P2 between tags:   <p class="note">Buy new dombyra strings</p>
+P2 children prop:  <p class="note">Buy new dombyra strings</p>
+P2 createElement:  <p class="note">Buy new dombyra strings</p>
+P2 both (tags win): <p class="note">from between the tags</p>
+P2 one child:       <span>string</span>
+P2 three children:  <span>array of 3</span>
+P2 text + {var}:    <span>array of 3</span>
+\end{lstlisting}
+\end{minipage}\par
+
+The first three give the same HTML, so \code{children} is not special for the component: it is a field of \code{props} like \code{title}. The only special thing is the \textbf{syntax} that fills it. When both are used, the content between the tags wins, because JSX puts the tag content in \emph{after} the attributes (the same "last one wins" rule as in P4). The shape of \code{children} depends on what you write: one child is the value itself, several children are an \textbf{array}. \code{Hello\ \allowbreak{}\{\allowbreak{}\textquotesingle{}Asset\textquotesingle{}\}\allowbreak{}!} is three children (\code{"Hello\ \allowbreak{}"}, \code{"Asset"}, \code{"!"}), which surprised me.
+
+\subsection{\texorpdfstring{P3: what children can be}{P3: what children can be}}
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+function Box({ children }) { return <div>[{children}]</div> }
+\end{lstlisting}
+\end{minipage}\par
+
+{\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.310\linewidth-8.0pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.360\linewidth-8.0pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.330\linewidth-8.0pt\relax}@{}}
+\toprule
+\textbf{What I passed} & \textbf{Output (\code{js/\allowbreak{}props.\allowbreak{}jsx})} & \textbf{What appears} \\
+\midrule
+\endhead
+\code{\textquotesingle{}Would?\textquotesingle{}} & \code{<div>\allowbreak{}[\allowbreak{}Would?]\allowbreak{}</\allowbreak{}div>\allowbreak{}} & the text \\
+\code{\{\allowbreak{}207\}\allowbreak{}} & \code{<div>\allowbreak{}[\allowbreak{}207]\allowbreak{}</\allowbreak{}div>\allowbreak{}} & the number as text \\
+\code{\{\allowbreak{}0\}\allowbreak{}} & \code{<div>\allowbreak{}[\allowbreak{}0]\allowbreak{}</\allowbreak{}div>\allowbreak{}} & \textbf{"0"}: zero is rendered \\
+\code{\{\allowbreak{}NaN\}\allowbreak{}} & \code{<div>\allowbreak{}[\allowbreak{}NaN]\allowbreak{}</\allowbreak{}div>\allowbreak{}} & "NaN" \\
+\code{<em>\allowbreak{}Rooster</\allowbreak{}em>\allowbreak{}} & \code{<div>\allowbreak{}[\allowbreak{}<em>\allowbreak{}Rooster</\allowbreak{}em>\allowbreak{}]\allowbreak{}</\allowbreak{}div>\allowbreak{}} & the element \\
+two elements & \code{<div>\allowbreak{}[\allowbreak{}<em>\allowbreak{}Nutshell</\allowbreak{}em>\allowbreak{}<em>\allowbreak{}Brother</\allowbreak{}em>\allowbreak{}]\allowbreak{}</\allowbreak{}div>\allowbreak{}} & both, in order \\
+array with \code{key}s & \code{<div>\allowbreak{}[\allowbreak{}<i>\allowbreak{}Adai</\allowbreak{}i>\allowbreak{}<i>\allowbreak{}Sary-{}Arka</\allowbreak{}i>\allowbreak{}]\allowbreak{}</\allowbreak{}div>\allowbreak{}} & all items \\
+array without keys & same HTML, plus \code{React\ \allowbreak{}warning:\allowbreak{}\ \allowbreak{}Each\ \allowbreak{}child\ \allowbreak{}in\ \allowbreak{}a\ \allowbreak{}list\ \allowbreak{}should\ \allowbreak{}have\ \allowbreak{}a\ \allowbreak{}unique\ \allowbreak{}"key"\ \allowbreak{}prop.\allowbreak{}} & items, but a warning \\
+\code{\{\allowbreak{}undefined\}\allowbreak{}}, \code{\{\allowbreak{}null\}\allowbreak{}}, \code{\{\allowbreak{}false\}\allowbreak{}}, \code{\{\allowbreak{}true\}\allowbreak{}}, \code{\{\allowbreak{}\textquotesingle{}\textquotesingle{}\}\allowbreak{}}, nothing & \code{<div>\allowbreak{}[\allowbreak{}]\allowbreak{}</\allowbreak{}div>\allowbreak{}} & nothing \\
+\code{\{\allowbreak{}(\allowbreak{})\allowbreak{}\ \allowbreak{}=\allowbreak{}>\allowbreak{}\ \allowbreak{}\textquotesingle{}hello\textquotesingle{}\}\allowbreak{}} & \code{<div>\allowbreak{}[\allowbreak{}]\allowbreak{}</\allowbreak{}div>\allowbreak{}} plus \code{React\ \allowbreak{}warning:\allowbreak{}\ \allowbreak{}Functions\ \allowbreak{}are\ \allowbreak{}not\ \allowbreak{}valid\ \allowbreak{}as\ \allowbreak{}a\ \allowbreak{}React\ \allowbreak{}child.\allowbreak{}\ \allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}} & nothing, warning \\
+\code{\{\allowbreak{}\{\allowbreak{}\ \allowbreak{}name:\allowbreak{}\ \allowbreak{}\textquotesingle{}Dirt\textquotesingle{}\ \allowbreak{}\}\allowbreak{}\}\allowbreak{}} & \code{THROWS\ \allowbreak{}Error:\allowbreak{}\ \allowbreak{}Objects\ \allowbreak{}are\ \allowbreak{}not\ \allowbreak{}valid\ \allowbreak{}as\ \allowbreak{}a\ \allowbreak{}React\ \allowbreak{}child\ \allowbreak{}(\allowbreak{}found:\allowbreak{}\ \allowbreak{}object\ \allowbreak{}with\ \allowbreak{}keys\ \allowbreak{}\{\allowbreak{}name\}\allowbreak{})\allowbreak{}.\allowbreak{}\ \allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}} & crash \\
+\code{\{\allowbreak{}new\ \allowbreak{}Date(\allowbreak{}0)\allowbreak{}\}\allowbreak{}} & \code{THROWS\ \allowbreak{}Error:\allowbreak{}\ \allowbreak{}Objects\ \allowbreak{}are\ \allowbreak{}not\ \allowbreak{}valid\ \allowbreak{}as\ \allowbreak{}a\ \allowbreak{}React\ \allowbreak{}child\ \allowbreak{}(\allowbreak{}found:\allowbreak{}\ \allowbreak{}[\allowbreak{}object\ \allowbreak{}Date]\allowbreak{})\allowbreak{}.\allowbreak{}\ \allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}} & crash \\
+\code{\{\allowbreak{}unread\ \allowbreak{}\&\&\ \allowbreak{}<b>\allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}</\allowbreak{}b>\allowbreak{}\}\allowbreak{}} with \code{unread\ \allowbreak{}=\allowbreak{}\ \allowbreak{}0} & \code{<div>\allowbreak{}[\allowbreak{}0]\allowbreak{}</\allowbreak{}div>\allowbreak{}} & \textbf{a stray 0} \\
+\code{\{\allowbreak{}unread\ \allowbreak{}>\allowbreak{}\ \allowbreak{}0\ \allowbreak{}\&\&\ \allowbreak{}<b>\allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}</\allowbreak{}b>\allowbreak{}\}\allowbreak{}} & \code{<div>\allowbreak{}[\allowbreak{}]\allowbreak{}</\allowbreak{}div>\allowbreak{}} & nothing (correct) \\
+function, called by the component & \code{<ol>\allowbreak{}<li>\allowbreak{}take\ \allowbreak{}1</\allowbreak{}li>\allowbreak{}<li>\allowbreak{}take\ \allowbreak{}2</\allowbreak{}li>\allowbreak{}<li>\allowbreak{}take\ \allowbreak{}3</\allowbreak{}li>\allowbreak{}</\allowbreak{}ol>\allowbreak{}} & works \\
+\bottomrule
+\end{longtable}
+}
+
+Rules I take from this: strings and numbers are rendered as text; \code{null}, \code{undefined} and booleans are rendered as \textbf{nothing}, which is what makes \code{\{\allowbreak{}cond\ \allowbreak{}\&\&\ \allowbreak{}<X/\allowbreak{}>\allowbreak{}\}\allowbreak{}} work; but \code{0} and \code{NaN} are numbers, not booleans, so \code{\{\allowbreak{}count\ \allowbreak{}\&\&\ \allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}\}\allowbreak{}} prints \code{0}. Plain objects (including \code{Date}) \textbf{throw}, they are not "nothing". A function is not rendered, but it is a perfectly good value for \code{children} if the component \textbf{calls} it (\code{children(\allowbreak{}i)\allowbreak{}} in \code{Repeat}), the "render prop" pattern. Also:
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+P3 Children.count of [a, null, false, b]: 4
+P3 Children.toArray length of [a, null, false, b]: 2
+\end{lstlisting}
+\end{minipage}\par
+
+\code{Children.\allowbreak{}count} counts \code{null}/\code{false} slots, \code{Children.\allowbreak{}toArray} drops them.
+
+\subsection{\texorpdfstring{P4: separating children from the other props, and spreading the rest}{P4: separating children from the other props, and spreading the rest}}
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+function Panel({ title, children, ...rest }) {
+  console.log('P4 rest is:', rest)
+  return <section {...rest}><h3>{title}</h3>{children}</section>
+}
+show('P4 rest onto section:', <Panel title="Queue" id="queue" className="panel" aria-label="Song queue">Nutshell</Panel>)
+\end{lstlisting}
+\end{minipage}\par
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+P4 rest is: { id: 'queue', className: 'panel', 'aria-label': 'Song queue' }
+P4 rest onto section: <section id="queue" class="panel" aria-label="Song queue"><h3>Queue</h3>Nutshell</section>
+\end{lstlisting}
+\end{minipage}\par
+
+\code{\{\allowbreak{}\ \allowbreak{}title,\allowbreak{}\ \allowbreak{}children,\allowbreak{}\ \allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}rest\ \allowbreak{}\}\allowbreak{}} is form 5 + form 8: I take out the two props \emph{I} use, and \code{rest} is everything else, which I pass on to the real DOM element with \textbf{spread} (\code{\{\allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}rest\}\allowbreak{}} in JSX is spread, the opposite job of the rest in the pattern). Now the parent can set \code{id}, \code{className}, \code{aria-{}*} without \code{Panel} knowing about them.
+
+\textbf{Order decides who wins.} JSX attributes are applied left to right, later ones overwrite earlier ones:
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+function ExplicitLast(props)  { return <section {...props} className="fixed" /> }
+function ExplicitFirst(props) { return <section className="fixed" {...props} /> }
+function MergedPanel({ className = '', ...rest }) {
+  return <section {...rest} className={`panel ${className}`.trim()} />
+}
+\end{lstlisting}
+\end{minipage}\par
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+P4 explicit after spread:  <section class="fixed"></section>
+P4 explicit before spread: <section class="from-parent"></section>
+P4 before, parent silent:  <section class="fixed"></section>
+P4 merged className:       <section id="m" class="panel wide"></section>
+\end{lstlisting}
+\end{minipage}\par
+
+Explicit \textbf{after} the spread = the component forces the value (parent cannot change it). Explicit \textbf{before} the spread = a default the parent can override. If you want both values, take the prop out with the pattern and merge it yourself.
+
+\textbf{What I tried that did not work as I expected:}
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+P4 forgot children:        <section><h3>Lost?</h3></section>
+P4 forgot, self-closing:   <section title="Kept">I am still here</section>
+P4 rest is: { isOpen: true, songCount: 3 }
+P4 unknown prop leaks:     <section songCount="3"><h3>Leak</h3>x</section>
+   React warning: React does not recognize the `isOpen` prop on a DOM element. If you intentionally want it to appear in the DOM...
+   React warning: React does not recognize the `songCount` prop on a DOM element. If you intentionally want it to appear in the ...
+P4 key as a prop:          <span>key=undefined keys=label</span>
+   React warning: ShowKey: `key` is not a prop. Trying to access it will result in `undefined` being returned. If you need to ac...
+P4 mutating props:         THROWS TypeError: Cannot assign to read only property 'title' of object '#<Object>'
+P4 changing the variable:  <h3>QUIET</h3>
+\end{lstlisting}
+\end{minipage}\par
+
+\begin{itemize}
+\item \textbf{Forgot to take \code{children} out} (\code{(\allowbreak{}\{\allowbreak{}\ \allowbreak{}title,\allowbreak{}\ \allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}rest\ \allowbreak{}\}\allowbreak{})\allowbreak{}} then \code{<section\ \allowbreak{}\{\allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}rest\}\allowbreak{}>\allowbreak{}<h3>\allowbreak{}.\allowbreak{}.\allowbreak{}</\allowbreak{}h3>\allowbreak{}</\allowbreak{}section>\allowbreak{}}): \code{rest.\allowbreak{}children} is spread, but the \code{<h3>\allowbreak{}} written between the tags is \emph{also} children and comes later, so it replaces it. The parent's text "I am still here?" just disappears, no warning. With a self-closing \code{<section\ \allowbreak{}\{\allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}rest\}\allowbreak{}\ \allowbreak{}/\allowbreak{}>\allowbreak{}} there is nothing to replace it, so it is rendered.
+\item \textbf{Unknown props leak through rest} onto the DOM: \code{songCount=\allowbreak{}"3"} really appears in the HTML, the boolean \code{isOpen} is dropped, and React warns for both. This is why you take your own props out \emph{before} spreading.
+\item \textbf{\code{key} is not a prop}: React removes it before the component runs; \code{props.\allowbreak{}key} is \code{undefined} and React 19 warns. If the component needs the id, pass it again under another name (\code{id=\allowbreak{}\{\allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}\}\allowbreak{}}).
+\item \textbf{Mutating props throws}: in development React freezes the props object, so \code{props.\allowbreak{}title\ \allowbreak{}=\allowbreak{}\ \allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}} is a \code{TypeError}. Reassigning my own destructured \emph{variable} is fine, because it is a local copy (form 5).
+\end{itemize}
+
+\subsection{\texorpdfstring{P5: props or children? The same component twice}{P5: props or children? The same component twice}}
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+function SongCardSlots({ header, footer, children }) {
+  return <div className="card"><header>{header}</header><main>{children}</main><footer>{footer}</footer></div>
+}
+function SongCardOpen({ children }) {
+  return <div className="card">{children}</div>
+}
+\end{lstlisting}
+\end{minipage}\par
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+P5 slots:    <div class="card"><header><b>Would?</b></header><main>Dirt, 1992</main><footer><small>3:27</small></footer></div>
+P5 children: <div class="card"><header><b>Would?</b></header><main>Dirt, 1992</main><footer><small>3:27</small></footer></div>
+P5 slots, no footer: <div class="card"><header><b>Rooster</b></header><main>no footer given</main><footer></footer></div>
+P5 children, forgot the wrapper: <div class="card"><b>Rooster</b>no footer, no header tags</div>
+\end{lstlisting}
+\end{minipage}\par
+
+Both can produce the same HTML. The difference is \textbf{who decides the structure}:
+
+\begin{itemize}
+\item \textbf{Named props (slots)}: the component owns the layout; the parent only fills holes. A missing slot still leaves a correct, empty \code{<footer>\allowbreak{}}. I would choose this when the component has a fixed design with several distinct areas (a card, a dialog with title/body/actions, a page layout) and I want every use to look the same. Props can also be passed in any order and are visible at the call site (\code{header=\allowbreak{}}).
+\item \textbf{Children only}: the parent owns everything inside; the component only adds the frame. Flexible, but every caller must repeat the inner structure, and a caller that forgets it gets broken markup (last line). I would choose this for wrappers that should not care what is inside: a \code{Card} border, a \code{Modal} overlay, a context provider, \code{<Panel>\allowbreak{}} from P4.
+\end{itemize}
+
+A rule I would use: one "main" content area → \code{children}; several \emph{named} areas → props for the extra areas, \code{children} for the main one (as \code{SongCardSlots} does).
+
+\subsection{\texorpdfstring{P6: defaults, \code{undefined} vs \code{null}}{P6: defaults, undefined vs null}}
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+function Badge({ tone = 'info', label = 'New' }) {
+  return <span className={`badge badge-${tone}`}>{label}</span>
+}
+\end{lstlisting}
+\end{minipage}\par
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+P6 nothing passed:    <span class="badge badge-info">New</span>
+P6 tone={undefined}:  <span class="badge badge-info">New</span>
+P6 tone={null}:       <span class="badge badge-null">New</span>
+P6 label={null}:      <span class="badge badge-info"></span>
+P6 label="" :         <span class="badge badge-info"></span>
+P6 {...fromForm}:     <span class="badge badge-info">Saved</span>
+P6 null, fixed with ?? undefined: <span class="badge badge-info">New</span>
+P6 distinct default objects after two renders: 2
+\end{lstlisting}
+\end{minipage}\par
+
+This is form 7 in a parameter. Not passing a prop and passing \code{undefined} are the same: the field is \code{undefined}, the default fires. \code{null} is kept: on the screen that means a CSS class \textbf{\code{badge-{}null}} (styling silently gone) and, for \code{label}, an \textbf{empty badge} (null renders nothing, P3). A spread object with \code{tone:\allowbreak{}\ \allowbreak{}undefined} also triggers the default. Fix for data that uses \code{null}: \code{tone\ \allowbreak{}??\ \allowbreak{}undefined} before passing it on. The last line shows that a default like \code{options\ \allowbreak{}=\allowbreak{}\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}volume:\allowbreak{}\ \allowbreak{}50\ \allowbreak{}\}\allowbreak{}} creates a \textbf{new object on every render}, which matters if it is used as a \code{useEffect} dependency or passed to a memoized child.
+
+In TypeScript (\code{ts/\allowbreak{}props.\allowbreak{}tsx}), \code{tone?:\allowbreak{}\ \allowbreak{}\textquotesingle{}info\textquotesingle{}\ \allowbreak{}|\allowbreak{}\ \allowbreak{}\textquotesingle{}warn\textquotesingle{}\ \allowbreak{}|\allowbreak{}\ \allowbreak{}null} with default \code{\textquotesingle{}info\textquotesingle{}} gives \code{tone} the type \code{\textquotesingle{}info\textquotesingle{}\ \allowbreak{}|\allowbreak{}\ \allowbreak{}\textquotesingle{}warn\textquotesingle{}\ \allowbreak{}|\allowbreak{}\ \allowbreak{}null}: the default removes \code{undefined} from the type, but not \code{null} (T4), so the compiler made me write \code{tone\ \allowbreak{}??\ \allowbreak{}\textquotesingle{}info\textquotesingle{}}:
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+P6 null:      <span class="badge badge-info">New</span>
+\end{lstlisting}
+\end{minipage}\par
+
+\subsection{\texorpdfstring{P7: types for children}{P7: types for children}}
+
+From \code{ts/\allowbreak{}props.\allowbreak{}tsx}:
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+// (a) by hand
+type NoteProps = { children?: ReactNode }
+// (b) helper: PropsWithChildren<P> = P & { children?: ReactNode | undefined }
+type TrackProps = PropsWithChildren<{ no: number }>
+// (c) every attribute of a real <button>, children included
+type ButtonProps = ComponentProps<'button'> & { tone?: 'primary' | 'ghost' }
+function Button({ tone = 'primary', type = 'button', children, ...rest }: ButtonProps) {
+  return <button type={type} className={`btn btn-${tone}`} {...rest}>{children}</button>
+}
+\end{lstlisting}
+\end{minipage}\par
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+P7a children?: ReactNode, given:   <p>Return the book</p>
+P7a children?: ReactNode, missing: <p>(empty)</p>
+P7b PropsWithChildren: <ol><li value="4">Would?</li></ol>
+P7c ComponentProps<"button">: <button type="submit" class="btn btn-primary" disabled="" aria-label="save">Save</button>
+\end{lstlisting}
+\end{minipage}\par
+
+What each \textbf{allows} and what the compiler \textbf{rejects} (real messages from \code{npm\ \allowbreak{}run\ \allowbreak{}errors}, \code{experiments/\allowbreak{}ts-{}errors-{}props.\allowbreak{}tsx}):
+
+{\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.370\linewidth-6.0pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.630\linewidth-6.0pt\relax}@{}}
+\toprule
+\textbf{Code} & \textbf{Result} \\
+\midrule
+\endhead
+\code{<Title\ \allowbreak{}text=\allowbreak{}"Dirt">\allowbreak{}extra\ \allowbreak{}content</\allowbreak{}Title>\allowbreak{}}, props type has no \code{children} & \code{error\ \allowbreak{}TS2322:\allowbreak{}\ \allowbreak{}Type\ \allowbreak{}\textquotesingle{}\{\allowbreak{}\ \allowbreak{}children:\allowbreak{}\ \allowbreak{}string;\allowbreak{}\ \allowbreak{}text:\allowbreak{}\ \allowbreak{}string;\allowbreak{}\ \allowbreak{}\}\allowbreak{}\textquotesingle{}\ \allowbreak{}is\ \allowbreak{}not\ \allowbreak{}assignable\ \allowbreak{}to\ \allowbreak{}type\ \allowbreak{}\textquotesingle{}IntrinsicAttributes\ \allowbreak{}\&\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}text:\allowbreak{}\ \allowbreak{}string;\allowbreak{}\ \allowbreak{}\}\allowbreak{}\textquotesingle{}.\allowbreak{}} \\
+\code{<Box>\allowbreak{}\{\allowbreak{}\{\allowbreak{}\ \allowbreak{}name:\allowbreak{}\ \allowbreak{}\textquotesingle{}Dirt\textquotesingle{}\ \allowbreak{}\}\allowbreak{}\}\allowbreak{}</\allowbreak{}Box>\allowbreak{}} with \code{children?:\allowbreak{}\ \allowbreak{}ReactNode} & \code{error\ \allowbreak{}TS2353:\allowbreak{}\ \allowbreak{}Object\ \allowbreak{}literal\ \allowbreak{}may\ \allowbreak{}only\ \allowbreak{}specify\ \allowbreak{}known\ \allowbreak{}properties,\allowbreak{}\ \allowbreak{}and\ \allowbreak{}\textquotesingle{}name\textquotesingle{}\ \allowbreak{}does\ \allowbreak{}not\ \allowbreak{}exist\ \allowbreak{}in\ \allowbreak{}type\ \allowbreak{}\textquotesingle{}ReactElement<unknown,\allowbreak{}\ \allowbreak{}string\ \allowbreak{}|\allowbreak{}\ \allowbreak{}JSXElementConstructor<any>\allowbreak{}>\allowbreak{}\ \allowbreak{}|\allowbreak{}\ \allowbreak{}Iterable<ReactNode>\allowbreak{}\ \allowbreak{}|\allowbreak{}\ \allowbreak{}ReactPortal\ \allowbreak{}|\allowbreak{}\ \allowbreak{}Promise<.\allowbreak{}.\allowbreak{}.\allowbreak{}>\allowbreak{}\textquotesingle{}.\allowbreak{}} \\
+\code{<Box>\allowbreak{}\{\allowbreak{}(\allowbreak{})\allowbreak{}\ \allowbreak{}=\allowbreak{}>\allowbreak{}\ \allowbreak{}\textquotesingle{}hello\textquotesingle{}\}\allowbreak{}</\allowbreak{}Box>\allowbreak{}} & \code{error\ \allowbreak{}TS2322:\allowbreak{}\ \allowbreak{}Type\ \allowbreak{}\textquotesingle{}(\allowbreak{})\allowbreak{}\ \allowbreak{}=\allowbreak{}>\allowbreak{}\ \allowbreak{}string\textquotesingle{}\ \allowbreak{}is\ \allowbreak{}not\ \allowbreak{}assignable\ \allowbreak{}to\ \allowbreak{}type\ \allowbreak{}\textquotesingle{}ReactNode\textquotesingle{}.\allowbreak{}} \\
+\code{<Required\ \allowbreak{}/\allowbreak{}>\allowbreak{}} with \code{children:\allowbreak{}\ \allowbreak{}ReactNode} (no \code{?}) & \code{error\ \allowbreak{}TS2741:\allowbreak{}\ \allowbreak{}Property\ \allowbreak{}\textquotesingle{}children\textquotesingle{}\ \allowbreak{}is\ \allowbreak{}missing\ \allowbreak{}in\ \allowbreak{}type\ \allowbreak{}\textquotesingle{}\{\allowbreak{}\}\allowbreak{}\textquotesingle{}\ \allowbreak{}but\ \allowbreak{}required\ \allowbreak{}in\ \allowbreak{}type\ \allowbreak{}\textquotesingle{}\{\allowbreak{}\ \allowbreak{}children:\allowbreak{}\ \allowbreak{}ReactNode;\allowbreak{}\ \allowbreak{}\}\allowbreak{}\textquotesingle{}.\allowbreak{}} \\
+\code{<TrackRow>\allowbreak{}Would?</\allowbreak{}TrackRow>\allowbreak{}} with \code{PropsWithChildren<\{\allowbreak{}\ \allowbreak{}no:\allowbreak{}\ \allowbreak{}number\ \allowbreak{}\}\allowbreak{}>\allowbreak{}} & \code{error\ \allowbreak{}TS2741:\allowbreak{}\ \allowbreak{}Property\ \allowbreak{}\textquotesingle{}no\textquotesingle{}\ \allowbreak{}is\ \allowbreak{}missing\ \allowbreak{}in\ \allowbreak{}type\ \allowbreak{}\textquotesingle{}\{\allowbreak{}\ \allowbreak{}children:\allowbreak{}\ \allowbreak{}string;\allowbreak{}\ \allowbreak{}\}\allowbreak{}\textquotesingle{}\ \allowbreak{}but\ \allowbreak{}required\ \allowbreak{}in\ \allowbreak{}type\ \allowbreak{}\textquotesingle{}\{\allowbreak{}\ \allowbreak{}no:\allowbreak{}\ \allowbreak{}number;\allowbreak{}\ \allowbreak{}\}\allowbreak{}\textquotesingle{}.\allowbreak{}} \\
+\code{<Button\ \allowbreak{}type=\allowbreak{}"banana">\allowbreak{}} with \code{ComponentProps<\textquotesingle{}button\textquotesingle{}>\allowbreak{}} & \code{error\ \allowbreak{}TS2322:\allowbreak{}\ \allowbreak{}Type\ \allowbreak{}\textquotesingle{}"banana"\textquotesingle{}\ \allowbreak{}is\ \allowbreak{}not\ \allowbreak{}assignable\ \allowbreak{}to\ \allowbreak{}type\ \allowbreak{}\textquotesingle{}"button"\ \allowbreak{}|\allowbreak{}\ \allowbreak{}"submit"\ \allowbreak{}|\allowbreak{}\ \allowbreak{}"reset"\ \allowbreak{}|\allowbreak{}\ \allowbreak{}undefined\textquotesingle{}.\allowbreak{}} \\
+\code{<Button\ \allowbreak{}onClick=\allowbreak{}"save(\allowbreak{})\allowbreak{}">\allowbreak{}} & \code{error\ \allowbreak{}TS2322:\allowbreak{}\ \allowbreak{}Type\ \allowbreak{}\textquotesingle{}string\textquotesingle{}\ \allowbreak{}is\ \allowbreak{}not\ \allowbreak{}assignable\ \allowbreak{}to\ \allowbreak{}type\ \allowbreak{}\textquotesingle{}MouseEventHandler<HTMLButtonElement>\allowbreak{}\textquotesingle{}.\allowbreak{}} \\
+\code{<Panel\ \allowbreak{}title=\allowbreak{}"Queue"\ \allowbreak{}isOpen\ \allowbreak{}/\allowbreak{}>\allowbreak{}} with \code{ComponentProps<\textquotesingle{}section\textquotesingle{}>\allowbreak{}} & \code{error\ \allowbreak{}TS2322:\allowbreak{}\ \allowbreak{}Type\ \allowbreak{}\textquotesingle{}\{\allowbreak{}\ \allowbreak{}title:\allowbreak{}\ \allowbreak{}string;\allowbreak{}\ \allowbreak{}isOpen:\allowbreak{}\ \allowbreak{}true;\allowbreak{}\ \allowbreak{}\}\allowbreak{}\textquotesingle{}\ \allowbreak{}is\ \allowbreak{}not\ \allowbreak{}assignable\ \allowbreak{}to\ \allowbreak{}type\ \allowbreak{}\textquotesingle{}IntrinsicAttributes\ \allowbreak{}\&\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}title:\allowbreak{}\ \allowbreak{}string;\allowbreak{}\ \allowbreak{}\}\allowbreak{}\ \allowbreak{}\&\ \allowbreak{}ClassAttributes<HTMLElement>\allowbreak{}\ \allowbreak{}\&\ \allowbreak{}HTMLAttributes<HTMLElement>\allowbreak{}\textquotesingle{}.\allowbreak{}} \\
+\code{<Repeat>\allowbreak{}not\ \allowbreak{}a\ \allowbreak{}function</\allowbreak{}Repeat>\allowbreak{}} with \code{children:\allowbreak{}\ \allowbreak{}(\allowbreak{}i:\allowbreak{}\ \allowbreak{}number)\allowbreak{}\ \allowbreak{}=\allowbreak{}>\allowbreak{}\ \allowbreak{}ReactNode} & \code{error\ \allowbreak{}TS2747:\allowbreak{}\ \allowbreak{}\textquotesingle{}Repeat\textquotesingle{}\ \allowbreak{}components\ \allowbreak{}don\textquotesingle{}t\ \allowbreak{}accept\ \allowbreak{}text\ \allowbreak{}as\ \allowbreak{}child\ \allowbreak{}elements.\allowbreak{}\ \allowbreak{}Text\ \allowbreak{}in\ \allowbreak{}JSX\ \allowbreak{}has\ \allowbreak{}the\ \allowbreak{}type\ \allowbreak{}\textquotesingle{}string\textquotesingle{},\allowbreak{}\ \allowbreak{}but\ \allowbreak{}the\ \allowbreak{}expected\ \allowbreak{}type\ \allowbreak{}of\ \allowbreak{}\textquotesingle{}children\textquotesingle{}\ \allowbreak{}is\ \allowbreak{}\textquotesingle{}(\allowbreak{}i:\allowbreak{}\ \allowbreak{}number)\allowbreak{}\ \allowbreak{}=\allowbreak{}>\allowbreak{}\ \allowbreak{}ReactNode\textquotesingle{}.\allowbreak{}} \\
+\bottomrule
+\end{longtable}
+}
+
+Summary:
+
+\begin{itemize}
+\item \textbf{\code{children?:\allowbreak{}\ \allowbreak{}ReactNode}}: I write it myself, so I decide optional (\code{?}) or required. \code{ReactNode} is everything React can render (P3's "works" rows): strings, numbers, elements, arrays, \code{null}, \code{undefined}, booleans. It rejects plain objects and functions, exactly the two things that crashed or rendered nothing in P3, so the type matches the runtime.
+\item \textbf{\code{PropsWithChildren<P>\allowbreak{}}}: shorter, but children is always \textbf{optional}; the other props are still checked.
+\item \textbf{\code{ComponentProps<\textquotesingle{}button\textquotesingle{}>\allowbreak{}}}: all real attributes of the element, with their real types (\code{type} is a union of three strings, \code{onClick} must be a handler). Combined with \code{.\allowbreak{}.\allowbreak{}.\allowbreak{}rest} and spread it gives a fully typed wrapper. It also catches the leaking \code{isOpen} that JS only warned about at runtime (P4).
+\item If children is a function (render prop), none of these fit; you type it as the function.
+\end{itemize}
+
+The JS side of P7 (\code{js/\allowbreak{}props.\allowbreak{}jsx}) shows the same mistakes \emph{without} types: a number label renders, a misspelled \code{lable} renders an empty button, and only the object child crashes, at runtime:
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+P7 label is a number:   <button type="submit">42</button>
+P7 object as children:  THROWS Error: Objects are not valid as a React child (found: object with keys {text}). ...
+P7 misspelled prop:     <button type="submit"></button>
+\end{lstlisting}
+\end{minipage}\par
+
+
+\section{\texorpdfstring{TypeScript topics (T1 to T5)}{TypeScript topics (T1 to T5)}}
+
+From \code{ts/\allowbreak{}types.\allowbreak{}ts}. Compile errors are from \code{experiments/\allowbreak{}ts-{}errors.\allowbreak{}txt}.
+
+\textbf{T1: in a pattern, \code{\{\allowbreak{}\ \allowbreak{}a:\allowbreak{}\ \allowbreak{}string\ \allowbreak{}\}\allowbreak{}} is a rename, not a type.} I wrote the wrong version in \code{experiments/\allowbreak{}ts-{}errors.\allowbreak{}ts}:
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+function showSong({ title: string, seconds: number }) { return string + number }
+\end{lstlisting}
+\end{minipage}\par
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+error TS7031: Binding element 'string' implicitly has an 'any' type.
+error TS7031: Binding element 'number' implicitly has an 'any' type.
+\end{lstlisting}
+\end{minipage}\par
+
+The message does not say "rename", it says there is a \emph{variable} called \code{string}. That is the proof: the colon renamed \code{title} to a variable named \code{string}. The right way puts the type after the whole pattern: \code{function\ \allowbreak{}showSong(\allowbreak{}\{\allowbreak{}\ \allowbreak{}title,\allowbreak{}\ \allowbreak{}seconds\ \allowbreak{}\}\allowbreak{}:\allowbreak{}\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}title:\allowbreak{}\ \allowbreak{}string;\allowbreak{}\ \allowbreak{}seconds:\allowbreak{}\ \allowbreak{}number\ \allowbreak{}\}\allowbreak{})\allowbreak{}} → \code{T1:\allowbreak{}\ \allowbreak{}Would?\ \allowbreak{}(\allowbreak{}3:\allowbreak{}27)\allowbreak{}}. Rename and type together: \code{(\allowbreak{}\{\allowbreak{}\ \allowbreak{}title:\allowbreak{}\ \allowbreak{}songTitle\ \allowbreak{}\}\allowbreak{}:\allowbreak{}\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}title:\allowbreak{}\ \allowbreak{}string\ \allowbreak{}\}\allowbreak{})\allowbreak{}} → \code{T1\ \allowbreak{}(\allowbreak{}rename\ \allowbreak{}+\ \allowbreak{}type)\allowbreak{}:\allowbreak{}\ \allowbreak{}ROOSTER}.
+
+\textbf{T2: tuple return types and \code{as\ \allowbreak{}const}.}
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+function splitDuration(seconds: number): [minutes: number, rest: string] { ... }
+const [mins, secs] = splitDuration(375)          // number, string
+function splitLoose(seconds: number) { return [Math.floor(seconds / 60), String(seconds % 60)] }
+const [looseMins] = splitLoose(375)              // string | number | undefined
+const strings = ['D', 'G'] as const              // readonly ['D', 'G']
+const [low, high] = strings                      // 'D' and 'G', literal types
+\end{lstlisting}
+\end{minipage}\par
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+T2: 6 15
+T2 (no tuple type): number
+T2 (as const): D-G
+T2 (as const return): 3 2
+\end{lstlisting}
+\end{minipage}\par
+
+Without the return type, TypeScript infers an \emph{array} \code{(\allowbreak{}string\ \allowbreak{}|\allowbreak{}\ \allowbreak{}number)\allowbreak{}[\allowbreak{}]\allowbreak{}}, so every destructured position is \code{string\ \allowbreak{}|\allowbreak{}\ \allowbreak{}number\ \allowbreak{}|\allowbreak{}\ \allowbreak{}undefined}. A tuple type keeps one type per position. \code{as\ \allowbreak{}const} makes an array literal a readonly tuple of \textbf{literal} types, which is why I could use \code{typeof\ \allowbreak{}low} in a template literal type (\code{\textasciigrave{}\$\{\allowbreak{}typeof\ \allowbreak{}low\}\allowbreak{}-{}\$\{\allowbreak{}typeof\ \allowbreak{}high\}\allowbreak{}\textasciigrave{}} is the type \code{\textquotesingle{}D-{}G\textquotesingle{}}).
+
+\textbf{T3: \code{noUncheckedIndexedAccess}.} With it on, \code{const\ \allowbreak{}[\allowbreak{}firstInQueue]\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}queue} for \code{queue:\allowbreak{}\ \allowbreak{}string[\allowbreak{}]\allowbreak{}} has type \code{string\ \allowbreak{}|\allowbreak{}\ \allowbreak{}undefined}. Using it directly:
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+error TS18048: 'firstInQueue' is possibly 'undefined'.
+\end{lstlisting}
+\end{minipage}\par
+
+Three fixes, all in the file: check it (\code{if\ \allowbreak{}(\allowbreak{}firstInQueue\ \allowbreak{}!=\allowbreak{}=\allowbreak{}\ \allowbreak{}undefined)\allowbreak{}}), give it a default in the pattern (\code{const\ \allowbreak{}[\allowbreak{}nextUp\ \allowbreak{}=\allowbreak{}\ \allowbreak{}\textquotesingle{}nothing\ \allowbreak{}queued\textquotesingle{}]\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}} makes it \code{string}), or use a type that guarantees the item (\code{type\ \allowbreak{}NonEmpty<T>\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}[\allowbreak{}T,\allowbreak{}\ \allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}T[\allowbreak{}]\allowbreak{}]\allowbreak{}}, then \code{const\ \allowbreak{}[\allowbreak{}top]\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}favourites} is \code{string}).
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+T3 (checked): NUTSHELL
+T3 (default): NOTHING QUEUED
+T3 (non-empty tuple): 6
+\end{lstlisting}
+\end{minipage}\par
+
+\textbf{T4: optional fields and defaults.} With \code{type\ \allowbreak{}Profile\ \allowbreak{}=\allowbreak{}\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}name:\allowbreak{}\ \allowbreak{}string;\allowbreak{}\ \allowbreak{}city?:\allowbreak{}\ \allowbreak{}string;\allowbreak{}\ \allowbreak{}plays?:\allowbreak{}\ \allowbreak{}number\ \allowbreak{}|\allowbreak{}\ \allowbreak{}null\ \allowbreak{}\}\allowbreak{}}:
+
+{\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.370\linewidth-6.0pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.630\linewidth-6.0pt\relax}@{}}
+\toprule
+\textbf{Pattern} & \textbf{Type of the variable} \\
+\midrule
+\endhead
+\code{const\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}city\ \allowbreak{}\}\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}me} & \code{string\ \allowbreak{}|\allowbreak{}\ \allowbreak{}undefined} \\
+\code{const\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}city:\allowbreak{}\ \allowbreak{}town\ \allowbreak{}=\allowbreak{}\ \allowbreak{}\textquotesingle{}Almaty\textquotesingle{}\ \allowbreak{}\}\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}me} & \code{string} (default removes \code{undefined}) \\
+\code{const\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}plays\ \allowbreak{}=\allowbreak{}\ \allowbreak{}0\ \allowbreak{}\}\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}me} & \code{number\ \allowbreak{}|\allowbreak{}\ \allowbreak{}null} (default does \textbf{not} remove \code{null}) \\
+\bottomrule
+\end{longtable}
+}
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+T4: undefined Almaty null
+error TS18047: 'plays' is possibly 'null'.
+\end{lstlisting}
+\end{minipage}\par
+
+TypeScript models exactly the runtime rule from pitfall 2.
+
+\textbf{T5: one compile error caused by destructuring.}
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+type Kui = { title: string; composer: string }
+const adai: Kui = { title: 'Adai', composer: 'Kurmangazy' }
+// @ts-expect-error  Property 'tempo' does not exist on type 'Kui'.
+const { tempo } = adai
+\end{lstlisting}
+\end{minipage}\par
+
+Without the comment the error is \code{error\ \allowbreak{}TS2339:\allowbreak{}\ \allowbreak{}Property\ \allowbreak{}\textquotesingle{}tempo\textquotesingle{}\ \allowbreak{}does\ \allowbreak{}not\ \allowbreak{}exist\ \allowbreak{}on\ \allowbreak{}type\ \allowbreak{}\textquotesingle{}Kui\textquotesingle{}.\allowbreak{}} (the same error, for \code{band}, is E4 in \code{experiments/\allowbreak{}ts-{}errors.\allowbreak{}txt}). In JavaScript this line would quietly give \code{undefined}; TypeScript refuses a pattern that asks for a field the type does not have. The line still runs (\code{T5\ \allowbreak{}(\allowbreak{}the\ \allowbreak{}error\ \allowbreak{}line\ \allowbreak{}still\ \allowbreak{}runs,\allowbreak{}\ \allowbreak{}tempo\ \allowbreak{}is)\allowbreak{}:\allowbreak{}\ \allowbreak{}undefined}). The fix: put the field in the type as optional and give it a default: \code{type\ \allowbreak{}KuiFixed\ \allowbreak{}=\allowbreak{}\ \allowbreak{}Kui\ \allowbreak{}\&\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}tempo?:\allowbreak{}\ \allowbreak{}\textquotesingle{}slow\textquotesingle{}\ \allowbreak{}|\allowbreak{}\ \allowbreak{}\textquotesingle{}fast\textquotesingle{}\ \allowbreak{}\}\allowbreak{}} and \code{const\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}tempo:\allowbreak{}\ \allowbreak{}speed\ \allowbreak{}=\allowbreak{}\ \allowbreak{}\textquotesingle{}fast\textquotesingle{}\ \allowbreak{}\}\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}adai\ \allowbreak{}as\ \allowbreak{}KuiFixed} → \code{T5\ \allowbreak{}(\allowbreak{}fixed)\allowbreak{}:\allowbreak{}\ \allowbreak{}fast}. \code{@ts-{}expect-{}error} is better than \code{@ts-{}ignore} because if the error ever goes away, the comment itself becomes an error.
+
+
+\section{\texorpdfstring{JavaScript vs TypeScript}{JavaScript vs TypeScript}}
+
+Errors are the real messages from \code{experiments/\allowbreak{}ts-{}errors.\allowbreak{}txt} (E1–E11 are in \code{experiments/\allowbreak{}ts-{}errors.\allowbreak{}ts}).
+
+{\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.140\linewidth-9.0pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.210\linewidth-9.0pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.280\linewidth-9.0pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.370\linewidth-9.0pt\relax}@{}}
+\toprule
+\textbf{Form} & \textbf{Stays the same in TS} & \textbf{What you must add} & \textbf{Error when you get it wrong} \\
+\midrule
+\endhead
+1 \code{[\allowbreak{}x,\allowbreak{}\ \allowbreak{}y]\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}f(\allowbreak{})\allowbreak{}} & the pattern & a tuple return type \code{:\allowbreak{}\ \allowbreak{}[\allowbreak{}number,\allowbreak{}\ \allowbreak{}number]\allowbreak{}} (otherwise you get a union array) & without it no error, but every item is \code{string\ \allowbreak{}|\allowbreak{}\ \allowbreak{}number\ \allowbreak{}|\allowbreak{}\ \allowbreak{}undefined} (T2) \\
+2 \code{[\allowbreak{},\allowbreak{}\ \allowbreak{}second,\allowbreak{}\ \allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}rest]\allowbreak{}} & holes and rest & nothing for arrays; with a fixed tuple the compiler checks the length & \code{error\ \allowbreak{}TS2493:\allowbreak{}\ \allowbreak{}Tuple\ \allowbreak{}type\ \allowbreak{}\textquotesingle{}[\allowbreak{}string,\allowbreak{}\ \allowbreak{}number]\allowbreak{}\textquotesingle{}\ \allowbreak{}of\ \allowbreak{}length\ \allowbreak{}\textquotesingle{}2\textquotesingle{}\ \allowbreak{}has\ \allowbreak{}no\ \allowbreak{}element\ \allowbreak{}at\ \allowbreak{}index\ \allowbreak{}\textquotesingle{}2\textquotesingle{}.\allowbreak{}} \\
+3 \code{[\allowbreak{}a,\allowbreak{}\ \allowbreak{}b]\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}[\allowbreak{}b,\allowbreak{}\ \allowbreak{}a]\allowbreak{}} & the swap & \code{let} variables with compatible types & \code{error\ \allowbreak{}TS2322:\allowbreak{}\ \allowbreak{}Type\ \allowbreak{}\textquotesingle{}number\textquotesingle{}\ \allowbreak{}is\ \allowbreak{}not\ \allowbreak{}assignable\ \allowbreak{}to\ \allowbreak{}type\ \allowbreak{}\textquotesingle{}string\textquotesingle{}.\allowbreak{}} and \code{Type\ \allowbreak{}\textquotesingle{}string\textquotesingle{}\ \allowbreak{}is\ \allowbreak{}not\ \allowbreak{}assignable\ \allowbreak{}to\ \allowbreak{}type\ \allowbreak{}\textquotesingle{}number\textquotesingle{}.\allowbreak{}} \\
+4 \code{[\allowbreak{}a\ \allowbreak{}=\allowbreak{}\ \allowbreak{}1]\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}[\allowbreak{}]\allowbreak{}} & the default & nothing; the default removes \code{undefined} from the type & without a default (T3): \code{error\ \allowbreak{}TS18048:\allowbreak{}\ \allowbreak{}\textquotesingle{}firstInQueue\textquotesingle{}\ \allowbreak{}is\ \allowbreak{}possibly\ \allowbreak{}\textquotesingle{}undefined\textquotesingle{}.\allowbreak{}} \\
+5 \code{\{\allowbreak{}\ \allowbreak{}a,\allowbreak{}\ \allowbreak{}b\ \allowbreak{}\}\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}t} & the pattern & a type on the object (usually inferred) & \code{error\ \allowbreak{}TS2339:\allowbreak{}\ \allowbreak{}Property\ \allowbreak{}\textquotesingle{}band\textquotesingle{}\ \allowbreak{}does\ \allowbreak{}not\ \allowbreak{}exist\ \allowbreak{}on\ \allowbreak{}type\ \allowbreak{}\textquotesingle{}Album\textquotesingle{}.\allowbreak{}} \\
+6 \code{\{\allowbreak{}\ \allowbreak{}a:\allowbreak{}\ \allowbreak{}alpha\ \allowbreak{}\}\allowbreak{}} & the rename & the type goes \textbf{after} the pattern, never inside & \code{error\ \allowbreak{}TS7031:\allowbreak{}\ \allowbreak{}Binding\ \allowbreak{}element\ \allowbreak{}\textquotesingle{}string\textquotesingle{}\ \allowbreak{}implicitly\ \allowbreak{}has\ \allowbreak{}an\ \allowbreak{}\textquotesingle{}any\textquotesingle{}\ \allowbreak{}type.\allowbreak{}} \\
+7 \code{\{\allowbreak{}\ \allowbreak{}a\ \allowbreak{}=\allowbreak{}\ \allowbreak{}1\ \allowbreak{}\}\allowbreak{}} & the default & the field must be optional (\code{a?:\allowbreak{}}) for the default to matter & no error at the pattern: the type widens to include the default; later: \code{error\ \allowbreak{}TS2322:\allowbreak{}\ \allowbreak{}Type\ \allowbreak{}\textquotesingle{}"todo"\ \allowbreak{}|\allowbreak{}\ \allowbreak{}"done"\ \allowbreak{}|\allowbreak{}\ \allowbreak{}"archived"\textquotesingle{}\ \allowbreak{}is\ \allowbreak{}not\ \allowbreak{}assignable\ \allowbreak{}to\ \allowbreak{}type\ \allowbreak{}\textquotesingle{}"todo"\ \allowbreak{}|\allowbreak{}\ \allowbreak{}"done"\textquotesingle{}.\allowbreak{}} \\
+8 \code{\{\allowbreak{}\ \allowbreak{}a,\allowbreak{}\ \allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}rest\ \allowbreak{}\}\allowbreak{}} & rest & nothing: rest is typed as the object minus the taken names (\code{Omit<T,\allowbreak{}\ \allowbreak{}\textquotesingle{}a\textquotesingle{}>\allowbreak{}}) & \code{error\ \allowbreak{}TS2462:\allowbreak{}\ \allowbreak{}A\ \allowbreak{}rest\ \allowbreak{}element\ \allowbreak{}must\ \allowbreak{}be\ \allowbreak{}last\ \allowbreak{}in\ \allowbreak{}a\ \allowbreak{}destructuring\ \allowbreak{}pattern.\allowbreak{}} \\
+9 nested & the nested shape & the nested type & \code{error\ \allowbreak{}TS2339:\allowbreak{}\ \allowbreak{}Property\ \allowbreak{}\textquotesingle{}city\textquotesingle{}\ \allowbreak{}does\ \allowbreak{}not\ \allowbreak{}exist\ \allowbreak{}on\ \allowbreak{}type\ \allowbreak{}\textquotesingle{}\{\allowbreak{}\ \allowbreak{}name:\allowbreak{}\ \allowbreak{}string;\allowbreak{}\ \allowbreak{}\}\allowbreak{}\textquotesingle{}.\allowbreak{}} \\
+10 \code{\{\allowbreak{}\ \allowbreak{}[\allowbreak{}key]\allowbreak{}:\allowbreak{}\ \allowbreak{}v\ \allowbreak{}\}\allowbreak{}} & the syntax & the key typed as \code{keyof\ \allowbreak{}T} & \code{error\ \allowbreak{}TS2537:\allowbreak{}\ \allowbreak{}Type\ \allowbreak{}\textquotesingle{}\{\allowbreak{}\ \allowbreak{}todo:\allowbreak{}\ \allowbreak{}string[\allowbreak{}]\allowbreak{};\allowbreak{}\ \allowbreak{}done:\allowbreak{}\ \allowbreak{}string[\allowbreak{}]\allowbreak{};\allowbreak{}\ \allowbreak{}\}\allowbreak{}\textquotesingle{}\ \allowbreak{}has\ \allowbreak{}no\ \allowbreak{}matching\ \allowbreak{}index\ \allowbreak{}signature\ \allowbreak{}for\ \allowbreak{}type\ \allowbreak{}\textquotesingle{}string\textquotesingle{}.\allowbreak{}} \\
+11 parameters & pattern + defaults & \code{:\allowbreak{}\ \allowbreak{}Options} after the pattern; \code{=\allowbreak{}\ \allowbreak{}\{\allowbreak{}\}\allowbreak{}} makes the argument optional & \code{error\ \allowbreak{}TS2322:\allowbreak{}\ \allowbreak{}Type\ \allowbreak{}\textquotesingle{}"twice"\textquotesingle{}\ \allowbreak{}is\ \allowbreak{}not\ \allowbreak{}assignable\ \allowbreak{}to\ \allowbreak{}type\ \allowbreak{}\textquotesingle{}"off"\ \allowbreak{}|\allowbreak{}\ \allowbreak{}"one"\ \allowbreak{}|\allowbreak{}\ \allowbreak{}undefined\textquotesingle{}.\allowbreak{}} / \code{error\ \allowbreak{}TS2554:\allowbreak{}\ \allowbreak{}Expected\ \allowbreak{}1\ \allowbreak{}arguments,\allowbreak{}\ \allowbreak{}but\ \allowbreak{}got\ \allowbreak{}0.\allowbreak{}} \\
+12 loops & the loop & nothing for Maps; for \code{Object.\allowbreak{}entries} the key is always \code{string} & \code{error\ \allowbreak{}TS2322:\allowbreak{}\ \allowbreak{}Type\ \allowbreak{}\textquotesingle{}string\textquotesingle{}\ \allowbreak{}is\ \allowbreak{}not\ \allowbreak{}assignable\ \allowbreak{}to\ \allowbreak{}type\ \allowbreak{}\textquotesingle{}"todo"\ \allowbreak{}|\allowbreak{}\ \allowbreak{}"done"\textquotesingle{}.\allowbreak{}} \\
+props (P1) & the pattern & a props type after the pattern & \code{error\ \allowbreak{}TS2322:\allowbreak{}\ \allowbreak{}Type\ \allowbreak{}\textquotesingle{}string\textquotesingle{}\ \allowbreak{}is\ \allowbreak{}not\ \allowbreak{}assignable\ \allowbreak{}to\ \allowbreak{}type\ \allowbreak{}\textquotesingle{}number\textquotesingle{}.\allowbreak{}} \\
+children (P7) & \code{\{\allowbreak{}children\}\allowbreak{}} & \code{children?:\allowbreak{}\ \allowbreak{}ReactNode} or \code{PropsWithChildren} & \code{error\ \allowbreak{}TS2322:\allowbreak{}\ \allowbreak{}Type\ \allowbreak{}\textquotesingle{}\{\allowbreak{}\ \allowbreak{}children:\allowbreak{}\ \allowbreak{}string;\allowbreak{}\ \allowbreak{}text:\allowbreak{}\ \allowbreak{}string;\allowbreak{}\ \allowbreak{}\}\allowbreak{}\textquotesingle{}\ \allowbreak{}is\ \allowbreak{}not\ \allowbreak{}assignable\ \allowbreak{}to\ \allowbreak{}type\ \allowbreak{}\textquotesingle{}IntrinsicAttributes\ \allowbreak{}\&\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}text:\allowbreak{}\ \allowbreak{}string;\allowbreak{}\ \allowbreak{}\}\allowbreak{}\textquotesingle{}.\allowbreak{}} \\
+\bottomrule
+\end{longtable}
+}
+
+
+\section{\texorpdfstring{Bonus 1: LaTeX}{Bonus 1: LaTeX}}
+
+Bonus 1: LaTeX. The whole guide (forms, pitfalls, props and children, the TS topics and the table, and the bonus sections) is in \code{latex/\allowbreak{}guide.\allowbreak{}tex}, and the compiled PDF is \code{latex/\allowbreak{}guide.\allowbreak{}pdf}.
+
+\begin{itemize}
+\item \code{guide.\allowbreak{}tex} is generated from this README by \code{latex/\allowbreak{}md2tex.\allowbreak{}py} so the two never disagree, then the \code{.\allowbreak{}tex} is compiled. The preamble (fonts, \code{listings} style, \code{longtable}/\code{booktabs} tables, \code{hyperref} contents) is hand-written in the script.
+\item Code uses the \code{listings} package with one style for JS/TS/JSX and a separate plain style for output; tables are \code{longtable} with \code{booktabs} rules; the contents page links to every section (\code{hyperref}).
+\item Commands I used (from the \code{latex/\allowbreak{}} folder):
+\end{itemize}
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+python latex/md2tex.py README.md latex/guide.tex
+cd latex
+xelatex guide.tex
+xelatex guide.tex     # second run for the table of contents and links
+\end{lstlisting}
+\end{minipage}\par
+
+XeLaTeX (not pdfLaTeX) because the guide has Cyrillic (\code{\textquotesingle{}Адай\textquotesingle{}}) and other non-ASCII text; the fonts are Cambria, Calibri and Consolas, which come with Windows. I used MiKTeX 25.12 (installed with \code{winget\ \allowbreak{}install\ \allowbreak{}MiKTeX.\allowbreak{}MiKTeX}, packages installed on demand). The last run has \textbf{0 overfull boxes} (\code{grep\ \allowbreak{}-{}c\ \allowbreak{}Overfull\ \allowbreak{}latex/\allowbreak{}guide.\allowbreak{}log} prints \code{0}); getting there needed three fixes in the converter: table column widths that subtract the column padding, extra break points inside long inline code, and inline-code spaces that may stretch a little. The two emoji from Bonus 2 (D1.3) are written as \code{<thumbs-{}up>\allowbreak{}} and \code{<skin-{}tone>\allowbreak{}} in the PDF, because none of the fonts has them.
+
+
+\section{\texorpdfstring{Bonus 2: Depth}{Bonus 2: Depth}}
+
+Bonus 2: Depth. Code in \code{bonus/\allowbreak{}}, all of it runs in \code{npm\ \allowbreak{}run\ \allowbreak{}all} (output at the end of \code{output.\allowbreak{}txt}), and \code{bonus/\allowbreak{}type-{}level.\allowbreak{}tsx} is type-checked by \code{npm\ \allowbreak{}run\ \allowbreak{}check}.
+
+\subsection{\texorpdfstring{D1: what does an array pattern really call? (\code{bonus/\allowbreak{}iterables.\allowbreak{}mjs})}{D1: what does an array pattern really call? (bonus/iterables.mjs)}}
+
+I built an iterable that logs every call the engine makes:
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+D1.1 [a, b]: Them Bones | Dam That River
+     calls: [Symbol.iterator](), next() -> Them Bones, next() -> Dam That River, return()
+D1.1 [, , third]: z | calls: [Symbol.iterator](), next() -> x, next() -> y, next() -> z, return()
+D1.1 [first, ...rest]: Adai [ 'Sary-Arka', 'Balbyrauyn' ] | calls: [Symbol.iterator](), next() -> Adai, next() -> Sary-Arka, next() -> Balbyrauyn, next() -> done
+D1.1 more names than items: only one undefined undefined | calls: [Symbol.iterator](), next() -> only one, next() -> done
+\end{lstlisting}
+\end{minipage}\par
+
+So an array pattern never reads \code{[\allowbreak{}0]\allowbreak{}} or \code{[\allowbreak{}1]\allowbreak{}}. It calls \code{value[\allowbreak{}Symbol.\allowbreak{}iterator]\allowbreak{}(\allowbreak{})\allowbreak{}}, then \code{next(\allowbreak{})\allowbreak{}} once per element \textbf{including holes} (the \code{[\allowbreak{},\allowbreak{}\ \allowbreak{},\allowbreak{}\ \allowbreak{}third]\allowbreak{}} line calls \code{next(\allowbreak{})\allowbreak{}} three times), and when it is done early it calls \code{return(\allowbreak{})\allowbreak{}} to close the iterator. With rest, or when the iterator runs out, it reads until \code{done} and does \textbf{not} call \code{return(\allowbreak{})\allowbreak{}} (nothing to close). This is the spec's \code{IteratorBindingInitialization} plus \code{IteratorClose}.
+
+Consequences I tested:
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+     (generator finally block ran: it was closed after 3 values)
+D1.2 three from an infinite generator: 1 2 3
+D1.6 with a patched iterator: hijacked | restored: Would?
+D1.5 array pattern on array-like: arrayLike is not iterable
+D1.5 after Array.from: Dirt
+D1.5 object pattern on an array: Facelift 3 Jar of Flies
+\end{lstlisting}
+\end{minipage}\par
+
+\begin{itemize}
+\item \code{const\ \allowbreak{}[\allowbreak{}t1,\allowbreak{}\ \allowbreak{}t2,\allowbreak{}\ \allowbreak{}t3]\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}trackNumbers(\allowbreak{})\allowbreak{}} on an \textbf{infinite} generator works: it pulls 3 values and the \code{return(\allowbreak{})\allowbreak{}} call runs the generator's \code{finally} block (printed \emph{before} the console.log, because it happens during the destructuring).
+\item Replacing \code{Array.\allowbreak{}prototype[\allowbreak{}Symbol.\allowbreak{}iterator]\allowbreak{}} changes the result of \code{const\ \allowbreak{}[\allowbreak{}h]\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}[\allowbreak{}\textquotesingle{}Would?\textquotesingle{}]\allowbreak{}} for \textbf{every} array. Proof that even real arrays go through the iterator.
+\item An "array-like" \code{\{\allowbreak{}\ \allowbreak{}0:\allowbreak{}\ \allowbreak{}\textquotesingle{}Dirt\textquotesingle{},\allowbreak{}\ \allowbreak{}1:\allowbreak{}\ \allowbreak{}\textquotesingle{}Facelift\textquotesingle{},\allowbreak{}\ \allowbreak{}length:\allowbreak{}\ \allowbreak{}2\ \allowbreak{}\}\allowbreak{}} cannot be array-destructured (not iterable). The reverse works: an \textbf{object} pattern on an array, \code{\{\allowbreak{}\ \allowbreak{}0:\allowbreak{}\ \allowbreak{}firstAlbum,\allowbreak{}\ \allowbreak{}length,\allowbreak{}\ \allowbreak{}[\allowbreak{}length\ \allowbreak{}-{}\ \allowbreak{}1]\allowbreak{}:\allowbreak{}\ \allowbreak{}lastAlbum\ \allowbreak{}\}\allowbreak{}}, because indexes are just property names; it even uses \code{length} from earlier in the same pattern.
+\end{itemize}
+
+Strings, Sets and Maps:
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+D1.3 [firstChar] of "<thumbs-up><skin-tone>ok": <thumbs-up> | thumbs[0]: "\ud83d" | length: 6 | [...thumbs].length: 4
+D1.3 hand + tone are two items: <thumbs-up> <skin-tone> ( 1f44d 1f3fd )
+D1.4 Set (duplicate removed): grunge kui [ 'metal' ]
+D1.4 Map: Would? 41 | second entry: [ 'Rooster', 29 ]
+D1.4 object pattern on a Map: 2 function
+\end{lstlisting}
+\end{minipage}\par
+
+A string iterator works by \textbf{code point}: \code{[\allowbreak{}firstChar]\allowbreak{}} gives the whole thumbs-up, while \code{thumbs[\allowbreak{}0]\allowbreak{}} gives half of a surrogate pair (\code{\textbackslash{}ud83d}). But "one character" on screen can be \textbf{two} code points (the emoji plus the skin-tone modifier \code{1f3fd}), so destructuring a string is still not "by visible letter". A Set destructures its values in insertion order (duplicate \code{grunge} gone); a Map gives \code{[\allowbreak{}key,\allowbreak{}\ \allowbreak{}value]\allowbreak{}} pairs, which nest with form 1. An \emph{object} pattern on a Map sees only \code{size} and the methods, not the entries.
+
+Object patterns, through a Proxy that logs traps:
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+D1.7 object pattern: 1992 Dirt { band: 'Alice In Chains' }
+     traps: get year, get name, ownKeys, get band
+\end{lstlisting}
+\end{minipage}\par
+
+Named properties are read with \code{[\allowbreak{}[\allowbreak{}Get]\allowbreak{}]\allowbreak{}} in the order \emph{written in the pattern} (year before name, not object order). The rest element then calls \code{ownKeys} once to list the remaining keys and reads only those not already taken. I expected rest to read all three again.
+
+\subsection{\texorpdfstring{D2: order of evaluation (\code{bonus/\allowbreak{}order.\allowbreak{}mjs})}{D2: order of evaluation (bonus/order.mjs)}}
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+     computing default for v2
+D2.1 given default-v2 | default function called 1 time(s)
+D2.2 earlier variable in a default: 120 500
+D2.2 object version: rain-when-i-die
+D2.2 later variable in a default: ReferenceError - Cannot access 'y' before initialization
+D2.3 a B | order: get a -> default a -> get b
+D2.4 Dirt 1992 | order: key name -> get name -> key year -> get year
+D2.5 two plain lines (broken swap): Rooster Rooster
+D2.5 pattern swap: Rooster Would?
+D2.5 [i, arr[i]] = [2, 99]: 2 [ 10, 20, 99 ]
+D2.6 each call evaluates the default again: 1-Nutshell 2-Brother 9-Angry Chair
+D2.7 Adai by Kurmangazy
+D2.7 missing title: title is required
+\end{lstlisting}
+\end{minipage}\par
+
+\begin{itemize}
+\item Defaults are \textbf{lazy} (D2.1): the default function for \code{v1} was never called, because \code{v1} had a value.
+\item A default can use an \textbf{earlier} variable of the same pattern (\code{[\allowbreak{}bpm,\allowbreak{}\ \allowbreak{}beatMs\ \allowbreak{}=\allowbreak{}\ \allowbreak{}60000\ \allowbreak{}/\allowbreak{}\ \allowbreak{}bpm]\allowbreak{}}), but not a later one: \code{[\allowbreak{}x\ \allowbreak{}=\allowbreak{}\ \allowbreak{}y,\allowbreak{}\ \allowbreak{}y\ \allowbreak{}=\allowbreak{}\ \allowbreak{}1]\allowbreak{}} is a ReferenceError because \code{y} is in its temporal dead zone. Patterns are processed strictly left to right, one element completely (get → default → bind) before the next (D2.3).
+\item Computed keys are evaluated just before their own property read, not all at the start (D2.4).
+\item D2.5 is my favourite: in \code{[\allowbreak{}i,\allowbreak{}\ \allowbreak{}arr[\allowbreak{}i]\allowbreak{}]\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}[\allowbreak{}2,\allowbreak{}\ \allowbreak{}99]\allowbreak{}} the right side is built first, but the \textbf{targets} are evaluated left to right \emph{during} assignment, so \code{arr[\allowbreak{}i]\allowbreak{}} already sees \code{i\ \allowbreak{}=\allowbreak{}\ \allowbreak{}2}, and \code{arr[\allowbreak{}2]\allowbreak{}} changed, not \code{arr[\allowbreak{}0]\allowbreak{}}.
+\item Parameter defaults run on every call (D2.6), so \code{position\ \allowbreak{}=\allowbreak{}\ \allowbreak{}++created} counts calls; a default can be a function that \textbf{throws}, which makes a "required" option (D2.7) without any \code{if}.
+\end{itemize}
+
+\subsection{\texorpdfstring{D3: destructuring in other places (\code{bonus/\allowbreak{}places.\allowbreak{}mjs})}{D3: destructuring in other places (bonus/places.mjs)}}
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+D3.1 catch pattern: ENOENT open | ENOENT: no such file or directory
+D3.1 throw undefined into a catch pattern: TypeError - Cannot destructure property 'message' of '.catch' as it is undefined.
+D3.2 import { readFile as read }: function
+D3.2 destructuring a namespace: would.mp3 .mp3
+D3.2 const { platform } = await import(...): function
+D3.3 for...in with [k1, k2]: o p (the first two letters of the key!)
+D3.3 for...in with [k1, k2]: c l (the first two letters of the key!)
+D3.3 for...of entries: opener Them Bones
+D3.3 for...of entries: closer Would?
+D3.4 [obj.a, obj.b] = [...]: { now: 'Nutshell', next: 'Brother' }
+D3.4 object pattern into properties, with default: { Dirt: 5, Facelift: 3 }
+D3.4 into array items: [ 1, 0, 7 ]
+D3.4 setter called with 80
+D3.5 [head, ...{ length }]: Adai 2
+D3.6 array vs object return: 29 29
+\end{lstlisting}
+\end{minipage}\par
+
+\begin{itemize}
+\item \code{catch\ \allowbreak{}(\allowbreak{}\{\allowbreak{}\ \allowbreak{}code,\allowbreak{}\ \allowbreak{}syscall,\allowbreak{}\ \allowbreak{}message\ \allowbreak{}\}\allowbreak{})\allowbreak{}} works because Node's errors are objects. But JavaScript can \code{throw} anything; \code{throw\ \allowbreak{}undefined} into a catch pattern throws a \textbf{new} TypeError from inside the catch clause. V8 names the source \code{\textquotesingle{}.\allowbreak{}catch\textquotesingle{}}, an internal name that leaks into the message.
+\item \code{import\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}readFile\ \allowbreak{}as\ \allowbreak{}read\ \allowbreak{}\}\allowbreak{}} \textbf{looks} like destructuring but is not: it renames with \code{as}, has no defaults or nesting, and creates live bindings. A namespace object (\code{import\ \allowbreak{}*\ \allowbreak{}as\ \allowbreak{}path}) or a dynamic \code{await\ \allowbreak{}import(\allowbreak{})\allowbreak{}} \emph{is} a normal object, and normal patterns work on it (with colon renames).
+\item \code{for.\allowbreak{}.\allowbreak{}.\allowbreak{}in} gives key \textbf{strings}, so \code{for\ \allowbreak{}(\allowbreak{}const\ \allowbreak{}[\allowbreak{}k1,\allowbreak{}\ \allowbreak{}k2]\allowbreak{}\ \allowbreak{}in\ \allowbreak{}setlist)\allowbreak{}} destructures the string \code{\textquotesingle{}opener\textquotesingle{}} into \code{\textquotesingle{}o\textquotesingle{}}, \code{\textquotesingle{}p\textquotesingle{}}. Legal and useless. \code{for.\allowbreak{}.\allowbreak{}.\allowbreak{}of\ \allowbreak{}Object.\allowbreak{}entries} is what you want.
+\item Targets do not have to be new variables: object properties, array items, even setters (the setter ran with 80), and a pattern can be nested inside a rest: \code{[\allowbreak{}head,\allowbreak{}\ \allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}\{\allowbreak{}\ \allowbreak{}length:\allowbreak{}\ \allowbreak{}len\ \allowbreak{}\}\allowbreak{}]\allowbreak{}}.
+\end{itemize}
+
+\subsection{\texorpdfstring{D4: TypeScript at the type level (\code{bonus/\allowbreak{}type-{}level.\allowbreak{}tsx})}{D4: TypeScript at the type level (bonus/type-level.tsx)}}
+
+The same idea, taking types apart with \code{infer} in conditional types:
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+type First<T extends readonly unknown[]>  = T extends readonly [infer F, ...unknown[]] ? F : undefined
+type Rest<T extends readonly unknown[]>   = T extends readonly [unknown, ...infer R] ? R : []
+type Last<T extends readonly unknown[]>   = T extends readonly [...unknown[], infer L] ? L : undefined
+type Second<T extends readonly unknown[]> = T extends readonly [unknown, infer S, ...unknown[]] ? S : undefined
+type PropOf<T, K extends PropertyKey> = T extends { [P in K]: infer V } ? V : never
+type PropsOf<C> = C extends (props: infer P) => unknown ? P : never
+\end{lstlisting}
+\end{minipage}\par
+
+\code{[\allowbreak{}infer\ \allowbreak{}F,\allowbreak{}\ \allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}unknown[\allowbreak{}]\allowbreak{}]\allowbreak{}} is literally the pattern \code{[\allowbreak{}first,\allowbreak{}\ \allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}rest]\allowbreak{}} written in the type language, \code{Second} is \code{[\allowbreak{},\allowbreak{}\ \allowbreak{}second]\allowbreak{}}, \code{PropOf} is \code{\{\allowbreak{}\ \allowbreak{}a\ \allowbreak{}\}\allowbreak{}}, and \code{Omit<T,\allowbreak{}\ \allowbreak{}K>\allowbreak{}} is \code{\{\allowbreak{}\ \allowbreak{}a,\allowbreak{}\ \allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}rest\ \allowbreak{}\}\allowbreak{}}. Each claim is checked by lines like \code{Expect<Equal<First<Track>\allowbreak{},\allowbreak{}\ \allowbreak{}string>\allowbreak{}>\allowbreak{}}; if one is wrong, \code{npm\ \allowbreak{}run\ \allowbreak{}check} fails. Something I learned: \code{First<string[\allowbreak{}]\allowbreak{}>\allowbreak{}} is \code{undefined}, because a plain array type has no fixed first position for \code{infer} to match; only tuples do. \code{Parameters<typeof\ \allowbreak{}makePlaylist>\allowbreak{}} is a labelled tuple, so I can destructure a real argument list typed by it. \code{PropsOf<typeof\ \allowbreak{}SongRow>\allowbreak{}} reads the props type out of a component (React's \code{ComponentProps} does the same). A generic \code{List<T>\allowbreak{}} component infers \code{T} from \code{items}, so the render callback's own pattern \code{(\allowbreak{}\{\allowbreak{}\ \allowbreak{}name,\allowbreak{}\ \allowbreak{}year\ \allowbreak{}\}\allowbreak{})\allowbreak{}} is typed without annotations:
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+D4.1 WOULD? 208 false
+D4.3 Grunge [ true, [ 'Would?', 'Rooster' ] ] { name: 'Grunge', shuffle: true, count: 2 }
+D4.4 <li>Rooster (375s)</li>
+D4.5 <ul><li>Dirt (1992)</li><li>Facelift (1990)</li></ul>
+D4.5 <p><em>nothing here</em></p>
+\end{lstlisting}
+\end{minipage}\par
+
+\subsection{\texorpdfstring{D5: readability and performance (\code{bonus/\allowbreak{}readability.\allowbreak{}mjs})}{D5: readability and performance (bonus/readability.mjs)}}
+
+\textbf{Too deep.} A five-level pattern that takes \code{name}, the first album and its first track in one statement works on full data but throws on a user with an empty library:
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+D5.1 deep pattern: Asset Dirt Them Bones
+D5.1 same pattern, empty library: Cannot read properties of undefined (reading 'name')
+D5.2 refactored: Asset: Dirt / Them Bones | New user: no albums / -
+\end{lstlisting}
+\end{minipage}\par
+
+The error does not even say which level was missing. The refactoring destructures \textbf{one level per statement} where the value is used and uses \code{?.\allowbreak{}}/\code{??} for parts that may be missing. More lines, but each one is readable and it handles the empty case.
+
+\textbf{Too many renames.} \code{const\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}track\_\allowbreak{}title:\allowbreak{}\ \allowbreak{}title,\allowbreak{}\ \allowbreak{}track\_\allowbreak{}len\_\allowbreak{}sec:\allowbreak{}\ \allowbreak{}seconds,\allowbreak{}\ \allowbreak{}album\_\allowbreak{}ref:\allowbreak{}\ \allowbreak{}album,\allowbreak{}\ \allowbreak{}is\_\allowbreak{}explicit:\allowbreak{}\ \allowbreak{}explicit\ \allowbreak{}\}\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}apiTrack} makes the reader map four left names to four right names. Better: convert once, at the edge of the program, in a single \code{fromApi} function, and use normal names everywhere else.
+
+\textbf{Performance}, a rough benchmark (5 million iterations each, Node 24, my laptop; numbers change a bit between runs):
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=output]
+D5.4 index access p[0] + p[1]      16 ms  (sink 3)
+D5.4 array pattern [a, b] = p      61 ms  (sink 3)
+D5.4 property access o.x + o.y     46 ms  (sink 3)
+D5.4 object pattern {x, y} = o     43 ms  (sink 3)
+D5.4 array rest [a, ...r] = p     377 ms  (sink 2)
+D5.4 object rest {x, ...r} = o    467 ms  (sink 3)
+\end{lstlisting}
+\end{minipage}\par
+
+An object pattern costs the same as property reads (it \emph{is} property reads). An array pattern was about 4× slower than indexing, which fits D1: in principle it creates an iterator; V8 optimizes it a lot, but not to zero. Rest is the expensive part (\textasciitilde{}20×), because it \textbf{allocates a new array or object} every time. In normal UI code none of this matters (61 ms for 5 million is \textasciitilde{}12 ns each), but I would not put \code{\{\allowbreak{}\ \allowbreak{}x,\allowbreak{}\ \allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}r\ \allowbreak{}\}\allowbreak{}} in a hot loop.
+
+
+\section{\texorpdfstring{Bonus 3: Real code}{Bonus 3: Real code}}
+
+Bonus 3: Real code. Ten real cases from three sources: my Assignment 3 Task Manager, two libraries installed in this project's \code{node\_\allowbreak{}modules} (TypeScript 5.8.3 and esbuild 0.28.2), and the open-source project shadcn/ui.
+
+\textbf{1. \code{Assignment\ \allowbreak{}3/\allowbreak{}src/\allowbreak{}App.\allowbreak{}tsx}, line 70} (Task Manager):
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+const [state, dispatch] = useReducer(taskReducer, initialState)
+\end{lstlisting}
+\end{minipage}\par
+
+Form 1. Without destructuring: \code{const\ \allowbreak{}reducer\ \allowbreak{}=\allowbreak{}\ \allowbreak{}useReducer(\allowbreak{}taskReducer,\allowbreak{}\ \allowbreak{}initialState)\allowbreak{};\allowbreak{}\ \allowbreak{}const\ \allowbreak{}state\ \allowbreak{}=\allowbreak{}\ \allowbreak{}reducer[\allowbreak{}0]\allowbreak{};\allowbreak{}\ \allowbreak{}const\ \allowbreak{}dispatch\ \allowbreak{}=\allowbreak{}\ \allowbreak{}reducer[\allowbreak{}1]\allowbreak{}}. This is why hooks return a tuple: I chose the names \code{state} and \code{dispatch}; with an object return I would have to rename (form 6) every time I used two reducers in one component.
+
+\textbf{2. \code{Assignment\ \allowbreak{}3/\allowbreak{}src/\allowbreak{}App.\allowbreak{}tsx}, line 35:}
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+function FilterBar({ filter, counts, dispatch }: FilterBarProps) {
+\end{lstlisting}
+\end{minipage}\par
+
+React props: forms 11 + 5. \code{filter}, \code{counts}, \code{dispatch} are props, there is \textbf{no children} (the buttons are generated inside from \code{FILTERS.\allowbreak{}map}). Without destructuring: \code{function\ \allowbreak{}FilterBar(\allowbreak{}props:\allowbreak{}\ \allowbreak{}FilterBarProps)\allowbreak{}\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}const\ \allowbreak{}filter\ \allowbreak{}=\allowbreak{}\ \allowbreak{}props.\allowbreak{}filter;\allowbreak{}\ \allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}\ \allowbreak{}\}\allowbreak{}}, or \code{props.\allowbreak{}counts[\allowbreak{}f]\allowbreak{}} on every use.
+
+\textbf{3. \code{Assignment\ \allowbreak{}3/\allowbreak{}src/\allowbreak{}TaskRow.\allowbreak{}tsx}, line 5:}
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+export default function TaskRow({ task, onNext, onDelete }: TaskRowProps) {
+\end{lstlisting}
+\end{minipage}\par
+
+React props again: \code{task}, \code{onNext}, \code{onDelete} are props and there are \textbf{no children}; the parent calls it self-closing (\code{<TaskRow\ \allowbreak{}key=\allowbreak{}\{\allowbreak{}t.\allowbreak{}id\}\allowbreak{}\ \allowbreak{}task=\allowbreak{}\{\allowbreak{}t\}\allowbreak{}\ \allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}\ \allowbreak{}/\allowbreak{}>\allowbreak{}}, App.tsx 58–63). Note \code{key} there: it is not in \code{TaskRowProps} and \code{TaskRow} never sees it (P4). Here I think destructuring only went half-way: the body still writes \code{task.\allowbreak{}title} and \code{task.\allowbreak{}status}; \code{(\allowbreak{}\{\allowbreak{}\ \allowbreak{}task:\allowbreak{}\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}title,\allowbreak{}\ \allowbreak{}status\ \allowbreak{}\}\allowbreak{},\allowbreak{}\ \allowbreak{}onNext,\allowbreak{}\ \allowbreak{}onDelete\ \allowbreak{}\}\allowbreak{})\allowbreak{}} would be shorter, but then the type would have to be written separately and the nested pattern makes the signature long, so I would keep it as it is.
+
+\textbf{4. \code{Assignment\ \allowbreak{}3/\allowbreak{}src/\allowbreak{}taskReducer.\allowbreak{}ts}, line 36} (spread, not destructuring, for contrast):
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+return { ...state, tasks, past: [...state.past, state.tasks] }
+\end{lstlisting}
+\end{minipage}\par
+
+Spread in an expression, the opposite of form 8: it builds a new object from the old one. \code{tasks} is shorthand for \code{tasks:\allowbreak{}\ \allowbreak{}tasks}. The reducer never destructures \code{action} (\code{action.\allowbreak{}id}, \code{action.\allowbreak{}title}); inside \code{switch\ \allowbreak{}(\allowbreak{}action.\allowbreak{}type)\allowbreak{}} that is the safer choice, because TypeScript narrows \code{action} itself in each \code{case}.
+
+\textbf{5. \code{node\_\allowbreak{}modules/\allowbreak{}typescript/\allowbreak{}lib/\allowbreak{}typescript.\allowbreak{}js}, line 4872} (TypeScript 5.8.3, parsing a version string):
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+const match = versionRegExp.exec(text);
+if (!match) return void 0;
+const [, major, minor = "0", patch = "0", prerelease = "", build2 = ""] = match;
+\end{lstlisting}
+\end{minipage}\par
+
+Forms 2 and 4 together. The hole skips \code{match[\allowbreak{}0]\allowbreak{}}, the full matched text; the defaults handle optional regex groups, which are \code{undefined} when they did not match (so the default fires, as in pitfall 2's rule). Without destructuring: \code{const\ \allowbreak{}major\ \allowbreak{}=\allowbreak{}\ \allowbreak{}match[\allowbreak{}1]\allowbreak{};\allowbreak{}\ \allowbreak{}const\ \allowbreak{}minor\ \allowbreak{}=\allowbreak{}\ \allowbreak{}match[\allowbreak{}2]\allowbreak{}\ \allowbreak{}=\allowbreak{}=\allowbreak{}=\allowbreak{}\ \allowbreak{}undefined\ \allowbreak{}?\ \allowbreak{}"0"\ \allowbreak{}:\allowbreak{}\ \allowbreak{}match[\allowbreak{}2]\allowbreak{};\allowbreak{}\ \allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}} five times. This is the best case for destructuring I found: short, and the defaults document the format.
+
+\textbf{6. \code{node\_\allowbreak{}modules/\allowbreak{}esbuild/\allowbreak{}lib/\allowbreak{}main.\allowbreak{}js}, line 2093} (esbuild 0.28.2):
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+let [major, minor] = process.versions.node.split(".");
+if (+major < 12 || +major === 12 && +minor < 17 || +major === 13 && +minor < 13) {
+\end{lstlisting}
+\end{minipage}\par
+
+Form 1 on the array from \code{split}. Without: \code{const\ \allowbreak{}parts\ \allowbreak{}=\allowbreak{}\ \allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}split(\allowbreak{}".\allowbreak{}")\allowbreak{};\allowbreak{}\ \allowbreak{}const\ \allowbreak{}major\ \allowbreak{}=\allowbreak{}\ \allowbreak{}parts[\allowbreak{}0]\allowbreak{};\allowbreak{}\ \allowbreak{}const\ \allowbreak{}minor\ \allowbreak{}=\allowbreak{}\ \allowbreak{}parts[\allowbreak{}1]\allowbreak{}}. The values are strings, so the code converts them with \code{+major} at every use. It is \code{let} although never reassigned (generated code).
+
+\textbf{7. \code{node\_\allowbreak{}modules/\allowbreak{}esbuild/\allowbreak{}lib/\allowbreak{}main.\allowbreak{}js}, line 2394:}
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+let { port1: mainPort, port2: workerPort } = new worker_threads2.MessageChannel();
+\end{lstlisting}
+\end{minipage}\par
+
+Form 6. \code{port1}/\code{port2} are Node's names; the renames say which end is which in this program. Without: \code{const\ \allowbreak{}channel\ \allowbreak{}=\allowbreak{}\ \allowbreak{}new\ \allowbreak{}MessageChannel(\allowbreak{})\allowbreak{};\allowbreak{}\ \allowbreak{}const\ \allowbreak{}mainPort\ \allowbreak{}=\allowbreak{}\ \allowbreak{}channel.\allowbreak{}port1;\allowbreak{}\ \allowbreak{}const\ \allowbreak{}workerPort\ \allowbreak{}=\allowbreak{}\ \allowbreak{}channel.\allowbreak{}port2}. Good use of renaming: the new names carry information the old ones did not.
+
+\textbf{8. \code{node\_\allowbreak{}modules/\allowbreak{}typescript/\allowbreak{}lib/\allowbreak{}typescript.\allowbreak{}js}, lines 17639–17640} (a case I think is worse):
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+const { line: startLine } = getLineAndCharacterOfPosition(sourceFile, node.body.pos);
+const { line: endLine } = getLineAndCharacterOfPosition(sourceFile, node.body.end);
+\end{lstlisting}
+\end{minipage}\par
+
+Form 6, taking \textbf{one} property and renaming it. Without destructuring:
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+const startLine = getLineAndCharacterOfPosition(sourceFile, node.body.pos).line;
+const endLine = getLineAndCharacterOfPosition(sourceFile, node.body.end).line;
+\end{lstlisting}
+\end{minipage}\par
+
+Same length, but the variable name comes first and the source property is at the end where you read it naturally; with the pattern you have to read \code{line:\allowbreak{}\ \allowbreak{}startLine} "backwards" (form 6's trap). For a single property I find \code{.\allowbreak{}line} clearer.
+
+\textbf{9. shadcn/ui, \code{apps/\allowbreak{}v4/\allowbreak{}registry/\allowbreak{}new-{}york-{}v4/\allowbreak{}ui/\allowbreak{}button.\allowbreak{}tsx}, lines 40–49 and 53–59} (\url{https://github.com/shadcn-ui/ui,} React props):
+
+\begin{lstlisting}[style=code]
+function Button({
+  className,
+  variant = "default",
+  size = "default",
+  asChild = false,
+  ...props
+}: React.ComponentProps<"button"> &
+  VariantProps<typeof buttonVariants> & {
+    asChild?: boolean
+  }) {
+  const Comp = asChild ? Slot.Root : "button"
+  return (
+    <Comp
+      data-slot="button"
+      data-variant={variant}
+      data-size={size}
+      className={cn(buttonVariants({ variant, size, className }))}
+      {...props}
+    />
+  )
+}
+\end{lstlisting}
+
+Almost every topic of P4, P6 and P7 in one function. Props it takes out: \code{className} (to merge, like my \code{MergedPanel}), \code{variant}, \code{size}, \code{asChild} (all with form 7 defaults). \textbf{Children} is never named: it is inside \code{.\allowbreak{}.\allowbreak{}.\allowbreak{}props} (because \code{ComponentProps<"button">\allowbreak{}} includes \code{children}) and reaches the element through \code{\{\allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}props\}\allowbreak{}}, which works only because the tag is self-closing (my P4 "forgot, self-closing" case). The spread is \textbf{last}, so a caller can override \code{data-{}slot}, but not \code{className}, because \code{className} was taken out of \code{props}. Without destructuring the body would be \code{props.\allowbreak{}variant\ \allowbreak{}??\ \allowbreak{}"default"} etc., and a \code{delete} or \code{Omit} to avoid passing \code{asChild} to the DOM.
+
+\textbf{10. \code{node\_\allowbreak{}modules/\allowbreak{}esbuild/\allowbreak{}install.\allowbreak{}js}, line 141:}
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=code]
+const { npm_config_user_agent } = process.env;
+\end{lstlisting}
+\end{minipage}\par
+
+Form 5 on \code{process.\allowbreak{}env}. Without: \code{const\ \allowbreak{}npm\_\allowbreak{}config\_\allowbreak{}user\_\allowbreak{}agent\ \allowbreak{}=\allowbreak{}\ \allowbreak{}process.\allowbreak{}env.\allowbreak{}npm\_\allowbreak{}config\_\allowbreak{}user\_\allowbreak{}agent}. The only gain is not writing the long name twice; the variable keeps the environment-variable spelling.
+
+
+\section{\texorpdfstring{Bonus 4: Git repository}{Bonus 4: Git repository}}
+
+Bonus 4: Git repository, \url{https://github.com/s1mpl3guy/Assignment-4}
+
+The repository has a \code{.\allowbreak{}gitignore} (from the starter) that leaves out \code{node\_\allowbreak{}modules}, and the project runs after \code{git\ \allowbreak{}clone}, \code{npm\ \allowbreak{}install}, \code{npm\ \allowbreak{}run\ \allowbreak{}all}. The history shows the work in steps (\code{git\ \allowbreak{}log}).
+
+
+\section{\texorpdfstring{My own log}{My own log}}
+
+Real things that went wrong or surprised me while doing this, in the order they happened.
+
+\begin{enumerate}
+\item \textbf{\code{npm\ \allowbreak{}install} printed a warning I had never seen:} \code{npm\ \allowbreak{}warn\ \allowbreak{}install-{}scripts\ \allowbreak{}\ \allowbreak{}\ \allowbreak{}esbuild@0.\allowbreak{}28.\allowbreak{}2\ \allowbreak{}(\allowbreak{}postinstall:\allowbreak{}\ \allowbreak{}node\ \allowbreak{}install.\allowbreak{}js)\allowbreak{}} and \code{Run\ \allowbreak{}\textquotesingle{}npm\ \allowbreak{}install-{}scripts\ \allowbreak{}ls\textquotesingle{}\ \allowbreak{}to\ \allowbreak{}review,\allowbreak{}\ \allowbreak{}or\ \allowbreak{}\textquotesingle{}npm\ \allowbreak{}install-{}scripts\ \allowbreak{}approve\ \allowbreak{}<pkg>\allowbreak{}\textquotesingle{}\ \allowbreak{}to\ \allowbreak{}allow.\allowbreak{}} npm 11 no longer runs install scripts of dependencies by default. I expected \code{tsx} (which uses esbuild) to be broken, but \code{npm\ \allowbreak{}run\ \allowbreak{}all} worked anyway, because esbuild finds its platform binary in the \code{@esbuild/\allowbreak{}win32-{}x64} package without the postinstall step. (Funny detail: that \code{install.\allowbreak{}js} is where I found real case 10.)
+
+\item \textbf{The error messages are not always "Cannot destructure".} The handout's troubleshooting table says \code{Cannot\ \allowbreak{}destructure\ \allowbreak{}property\ \allowbreak{}\textquotesingle{}a\textquotesingle{}\ \allowbreak{}of\ \allowbreak{}\textquotesingle{}undefined\textquotesingle{}}, and pitfall 1 gave exactly that kind of message: \code{Cannot\ \allowbreak{}destructure\ \allowbreak{}property\ \allowbreak{}\textquotesingle{}year\textquotesingle{}\ \allowbreak{}of\ \allowbreak{}\textquotesingle{}library.\allowbreak{}find(\allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{})\allowbreak{}\textquotesingle{}\ \allowbreak{}as\ \allowbreak{}it\ \allowbreak{}is\ \allowbreak{}undefined.\allowbreak{}} But the \textbf{nested} case in form 9 and a missing \code{=\allowbreak{}\ \allowbreak{}\{\allowbreak{}\}\allowbreak{}} in form 11 gave \code{Cannot\ \allowbreak{}read\ \allowbreak{}properties\ \allowbreak{}of\ \allowbreak{}undefined\ \allowbreak{}(\allowbreak{}reading\ \allowbreak{}\textquotesingle{}engineer\textquotesingle{})\allowbreak{}} and \code{Cannot\ \allowbreak{}read\ \allowbreak{}properties\ \allowbreak{}of\ \allowbreak{}undefined\ \allowbreak{}(\allowbreak{}reading\ \allowbreak{}\textquotesingle{}shuffle\textquotesingle{})\allowbreak{}}. Same mistake, different message, so I can't search for one text to find all of them. And in a \code{catch} pattern V8 even calls the value \code{\textquotesingle{}.\allowbreak{}catch\textquotesingle{}}.
+
+\item \textbf{Wrong guess: a default outside a union type.} I wrote a comment in \code{ts/\allowbreak{}objects.\allowbreak{}ts} saying "the default must fit the type of status". Then I tested \code{const\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}status\ \allowbreak{}=\allowbreak{}\ \allowbreak{}\textquotesingle{}archived\textquotesingle{}\ \allowbreak{}\}\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}t} where status is \code{\textquotesingle{}todo\textquotesingle{}\ \allowbreak{}|\allowbreak{}\ \allowbreak{}\textquotesingle{}done\textquotesingle{}}. \textbf{No error.} The variable's type simply widened to \code{"todo"\ \allowbreak{}|\allowbreak{}\ \allowbreak{}"done"\ \allowbreak{}|\allowbreak{}\ \allowbreak{}"archived"}, and the error only came one line later when I assigned it: \code{error\ \allowbreak{}TS2322:\allowbreak{}\ \allowbreak{}Type\ \allowbreak{}\textquotesingle{}"todo"\ \allowbreak{}|\allowbreak{}\ \allowbreak{}"done"\ \allowbreak{}|\allowbreak{}\ \allowbreak{}"archived"\textquotesingle{}\ \allowbreak{}is\ \allowbreak{}not\ \allowbreak{}assignable\ \allowbreak{}to\ \allowbreak{}type\ \allowbreak{}\textquotesingle{}"todo"\ \allowbreak{}|\allowbreak{}\ \allowbreak{}"done"\textquotesingle{}.\allowbreak{}} I fixed the comment.
+
+\item \textbf{Wrong guess: the computed-key error.} I expected \code{const\ \allowbreak{}\{\allowbreak{}\ \allowbreak{}[\allowbreak{}key]\allowbreak{}:\allowbreak{}\ \allowbreak{}list\ \allowbreak{}\}\allowbreak{}\ \allowbreak{}=\allowbreak{}\ \allowbreak{}obj} with \code{key:\allowbreak{}\ \allowbreak{}string} to give "implicitly has an 'any' type". The real error was \code{error\ \allowbreak{}TS2537:\allowbreak{}\ \allowbreak{}Type\ \allowbreak{}\textquotesingle{}\{\allowbreak{}\ \allowbreak{}todo:\allowbreak{}\ \allowbreak{}string[\allowbreak{}]\allowbreak{};\allowbreak{}\ \allowbreak{}done:\allowbreak{}\ \allowbreak{}string[\allowbreak{}]\allowbreak{};\allowbreak{}\ \allowbreak{}\}\allowbreak{}\textquotesingle{}\ \allowbreak{}has\ \allowbreak{}no\ \allowbreak{}matching\ \allowbreak{}index\ \allowbreak{}signature\ \allowbreak{}for\ \allowbreak{}type\ \allowbreak{}\textquotesingle{}string\textquotesingle{}.\allowbreak{}} The fix (typing the key as \code{keyof}) was the same, but my comment was wrong and I changed it.
+
+\item \textbf{T1's error does not say "rename".} I expected TypeScript to say something like "did you mean a type?" for \code{(\allowbreak{}\{\allowbreak{}\ \allowbreak{}title:\allowbreak{}\ \allowbreak{}string,\allowbreak{}\ \allowbreak{}seconds:\allowbreak{}\ \allowbreak{}number\ \allowbreak{}\}\allowbreak{})\allowbreak{}}. It said \code{Binding\ \allowbreak{}element\ \allowbreak{}\textquotesingle{}string\textquotesingle{}\ \allowbreak{}implicitly\ \allowbreak{}has\ \allowbreak{}an\ \allowbreak{}\textquotesingle{}any\textquotesingle{}\ \allowbreak{}type.\allowbreak{}} It took me a moment to see that this \emph{is} the explanation: \code{string} is now a variable name.
+
+\item \textbf{P4: the forgotten children disappeared instead of appearing.} I wrote a component that forgot to take \code{children} out of \code{rest}, and my comment said "the spread still puts children on \code{<section>\allowbreak{}}". The output was \code{<section>\allowbreak{}<h3>\allowbreak{}Lost?</\allowbreak{}h3>\allowbreak{}</\allowbreak{}section>\allowbreak{}}: the text was gone, with no warning. The \code{<h3>\allowbreak{}} written between the tags is also \code{children} and comes after the spread, so it wins. With a self-closing tag the children did appear. I changed the comment and added the second case.
+
+\item \textbf{My own helper printed a wrong prop name.} To get React's warnings into \code{output.\allowbreak{}txt} I replaced \code{console.\allowbreak{}error} and filled the \code{\%s} placeholders myself. The first version printed \code{React\ \allowbreak{}does\ \allowbreak{}not\ \allowbreak{}recognize\ \allowbreak{}the\ \allowbreak{}\textasciigrave{}songcount\textasciigrave{}\ \allowbreak{}prop} (lowercase), and I almost wrote in the guide that React lowercases the name. It was a bug in my placeholder counting (it used the wrong argument). With Node's \code{util.\allowbreak{}format} the real message is \code{the\ \allowbreak{}\textasciigrave{}songCount\textasciigrave{}\ \allowbreak{}prop}. Lesson: check the tool before believing its output.
+
+\item \textbf{\code{Hello\ \allowbreak{}\{\allowbreak{}\textquotesingle{}Asset\textquotesingle{}\}\allowbreak{}!} is three children, not one.} I expected text with an expression inside to be one string; \code{CountChildren} printed \code{array\ \allowbreak{}of\ \allowbreak{}3}.
+
+\item \textbf{\code{\{\allowbreak{}0\ \allowbreak{}\&\&\ \allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}\}\allowbreak{}} printed \code{0}.} I knew this bug from a tutorial, but seeing \code{<div>\allowbreak{}[\allowbreak{}0]\allowbreak{}</\allowbreak{}div>\allowbreak{}} in my own output was clearer than any explanation: \code{\&\&} returns its left side when it is falsy, and \code{0} is a number, which React renders.
+
+\item \textbf{The Proxy experiment (D1.7) showed \code{ownKeys} in the middle.} I expected rest to read every property again. The trap log was \code{get\ \allowbreak{}year,\allowbreak{}\ \allowbreak{}get\ \allowbreak{}name,\allowbreak{}\ \allowbreak{}ownKeys,\allowbreak{}\ \allowbreak{}get\ \allowbreak{}band}: rest lists the keys once and only reads the ones not already taken.
+
+\item \textbf{The benchmark changed between runs} (index access 12 ms in one run, 16 ms in the next), so I only trust the big differences: object patterns ≈ property access, array patterns a few times slower, rest much slower because it allocates.
+\end{enumerate}
+
+
+\end{document}

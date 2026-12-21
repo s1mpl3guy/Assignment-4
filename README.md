@@ -1078,7 +1078,13 @@ xelatex guide.tex
 xelatex guide.tex     # second run for the table of contents and links
 ```
 
-XeLaTeX (not pdfLaTeX) because the guide has Cyrillic (`'Адай'`) and other non-ASCII text.
+XeLaTeX (not pdfLaTeX) because the guide has Cyrillic (`'Адай'`) and other non-ASCII text; the fonts are
+Cambria, Calibri and Consolas, which come with Windows. I used MiKTeX 25.12 (installed with
+`winget install MiKTeX.MiKTeX`, packages installed on demand). The last run has **0 overfull boxes**
+(`grep -c Overfull latex/guide.log` prints `0`); getting there needed three fixes in the converter:
+table column widths that subtract the column padding, extra break points inside long inline code, and
+inline-code spaces that may stretch a little. The two emoji from Bonus 2 (D1.3) are written as
+`<thumbs-up>` and `<skin-tone>` in the PDF, because none of the fonts has them.
 
 ---
 
