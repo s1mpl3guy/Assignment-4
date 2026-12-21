@@ -7,8 +7,9 @@
     "js": "node js/arrays.mjs && node js/objects.mjs && node js/params.mjs && node js/pitfalls.mjs && tsx js/props.jsx",
     "ts": "tsx ts/arrays.ts && tsx ts/objects.ts && tsx ts/params.ts && tsx ts/types.ts && tsx ts/props.tsx",
     "check": "tsc --noEmit",
-    "all": "npm run js && npm run ts",
-    "errors": "tsc --noEmit -p experiments/tsconfig.json > experiments/ts-errors.txt || exit 0"
+    "all": "npm run js && npm run ts && npm run bonus",
+    "errors": "tsc --noEmit -p experiments/tsconfig.json > experiments/ts-errors.txt || exit 0",
+    "bonus": "node bonus/iterables.mjs && node bonus/order.mjs && node bonus/places.mjs && node bonus/readability.mjs && tsx bonus/type-level.tsx"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

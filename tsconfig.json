@@ -16,6 +16,8 @@
   "include": [
     "ts/**/*.ts",
     "ts/**/*.tsx",
-    "js/**/*.jsx"
+    "js/**/*.jsx",
+    "bonus/**/*.ts",
+    "bonus/**/*.tsx"
   ]
 }
